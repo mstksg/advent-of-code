@@ -21,8 +21,7 @@
 --     solution.  You can delete the type signatures completely and GHC
 --     will recommend what should go in place of the underscores.
 module AOC${year}.Day${day} (
-  -- day${day}a,
-  -- day${day}b
+  -- day${day}a,${part_b_export}
 
 )
 where
@@ -60,14 +59,4 @@ day${day}a =
     , sSolve =
         noFail $$
           id
-    }
-
-day${day}b :: _ :~> _
-day${day}b =
-  MkSol
-    { sParse = sParse day${day}a
-    , sShow = show
-    , sSolve =
-        noFail $$
-          id
-    }
+    }${part_b}

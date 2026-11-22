@@ -53,6 +53,7 @@ main = do
         (O.fullDesc <> O.progDesc "Initialize or check an Advent of Code year")
   when (oDays < 1 || oDays > 25) $ die "--days must be between 1 and 25"
   dayTemplate <- template <$> T.readFile "template/DayXX.hs.template"
+  partBTemplate <- template <$> T.readFile "template/DayXXb.hs.template"
   let values = withYear oYear
       imports = dayLines "import AOC%d.Day%02d as AOC" oYear oDays
       modules = dayLines "    AOC%d.Day%02d" oYear oDays
@@ -64,7 +65,7 @@ main = do
   problems <-
     concat
       <$> sequence
-        [ syncDays opts dayTemplate
+        [ syncDays opts dayTemplate partBTemplate
         , syncWiring opts yearBody appBody testBody benchBody
         , syncCabal opts cabalBody
         , syncFlake opts
@@ -74,12 +75,19 @@ main = do
     traverse_ (putStrLn . ("  - " <>)) problems
     exitFailure
 
-syncDays :: Opts -> Template -> IO [String]
-syncDays Opts{..} temp = fmap concat . forM [1 .. oDays] $ \day -> do
+syncDays :: Opts -> Template -> Template -> IO [String]
+syncDays Opts{..} dayTemplate partBTemplate = fmap concat . forM [1 .. oDays] $ \day -> do
   let fp = show oYear </> ("AOC" <> show oYear) </> printf "Day%02d.hs" day
-  body <-
-    maybe (die "Day template contains an unknown placeholder") pure $
-      renderA temp (lookupValue $ dayCtx oYear day)
+      values = dayCtx oYear day
+      finalDay = day == oDays
+  partB <-
+    if finalDay
+      then pure ""
+      else renderTemplate "Day part B template" partBTemplate values
+  let dayValues =
+        M.insert PartB (TL.toStrict partB) $
+          M.insert PartBExport (if finalDay then "" else T.pack $ printf "\n  -- day%02db" day) values
+  body <- renderTemplate "Day template" dayTemplate dayValues
   exists <- doesFileExist fp
   if oCheck
     then pure [fp <> " is missing" | not exists]
@@ -184,6 +192,8 @@ data Var
   | Module
   | Runner
   | Modules
+  | PartBExport
+  | PartB
   deriving (Eq, Ord)
 
 type TemplateValues = M.Map Var T.Text
@@ -198,7 +208,11 @@ dayCtx year day =
 renderFile :: FilePath -> TemplateValues -> IO T.Text
 renderFile fp values = do
   temp <- template <$> T.readFile fp
-  maybe (die $ fp <> " contains an unknown placeholder") (pure . TL.toStrict) $
+  TL.toStrict <$> renderTemplate fp temp values
+
+renderTemplate :: String -> Template -> TemplateValues -> IO TL.Text
+renderTemplate name temp values =
+  maybe (die $ name <> " contains an unknown placeholder") pure $
     renderA temp (lookupValue values)
 
 lookupValue :: TemplateValues -> T.Text -> Maybe T.Text
@@ -217,6 +231,8 @@ vars =
     , ("module", Module)
     , ("runner", Runner)
     , ("modules", Modules)
+    , ("part_b_export", PartBExport)
+    , ("part_b", PartB)
     ]
 
 withYear :: Integer -> [(Var, T.Text)] -> TemplateValues

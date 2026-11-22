@@ -22,7 +22,6 @@
 --     will recommend what should go in place of the underscores.
 module AOC2026.Day12 (
   -- day12a,
-  -- day12b
 
 )
 where
@@ -56,16 +55,6 @@ day12a =
     { sParse =
         noFail $
           lines
-    , sShow = show
-    , sSolve =
-        noFail $
-          id
-    }
-
-day12b :: _ :~> _
-day12b =
-  MkSol
-    { sParse = sParse day12a
     , sShow = show
     , sSolve =
         noFail $
