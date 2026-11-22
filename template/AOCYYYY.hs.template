@@ -1,0 +1,15 @@
+{-# OPTIONS_GHC -Wno-dodgy-exports #-}
+{-# OPTIONS_GHC -Wno-unused-imports #-}
+
+module AOC${year} (
+  module AOC,
+  challengeBundle${year},
+)
+where
+
+import AOC.Discover
+import AOC.Run
+import AOC.Run.Interactive
+${imports}
+challengeBundle${year} :: ChallengeBundle
+challengeBundle${year} = CB ${year} $$ mkChallengeMap $$$$(solutionList)

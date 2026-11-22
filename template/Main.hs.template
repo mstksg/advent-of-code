@@ -1,0 +1,5 @@
+import AOC.Main.${module}
+import AOC${year}
+
+main :: IO ()
+main = ${runner} challengeBundle${year}

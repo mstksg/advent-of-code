@@ -1,0 +1,40 @@
+library aoc${year}-lib
+  import:          common-options
+  import:          solver-extensions
+  import:          solver-deps
+  exposed-modules:
+    AOC${year}
+${modules}
+  hs-source-dirs:  ${year}
+
+executable aoc${year}
+  import:         executable-options
+  main-is:        aoc${year}.hs
+  hs-source-dirs: app
+  build-depends:
+    , ansi-terminal
+    , aoc-core
+    , aoc${year}-lib
+    , base           >=4.7 && <5
+
+test-suite aoc${year}-test
+  import:         executable-options
+  type:           exitcode-stdio-1.0
+  main-is:        aoc${year}-test.hs
+  hs-source-dirs: test
+  build-depends:
+    , ansi-terminal
+    , aoc-core
+    , aoc${year}-lib
+    , base           >=4.7 && <5
+
+benchmark aoc${year}-bench
+  import:         executable-options
+  type:           exitcode-stdio-1.0
+  main-is:        aoc${year}-bench.hs
+  hs-source-dirs: bench
+  build-depends:
+    , ansi-terminal
+    , aoc-core
+    , aoc${year}-lib
+    , base           >=4.7 && <5
