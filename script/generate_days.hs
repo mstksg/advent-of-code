@@ -15,6 +15,7 @@ import qualified Data.Text.IO as T
 import qualified Data.Text.Lazy as TL
 import qualified Data.Text.Lazy.IO as TL
 import Data.Text.Template
+import GHC.IO.Encoding (setLocaleEncoding, utf8)
 import qualified Options.Applicative as O
 import System.Directory
 import System.Exit
@@ -46,6 +47,7 @@ parseOpts =
 
 main :: IO ()
 main = do
+  setLocaleEncoding utf8
   opts@Opts{..} <-
     O.execParser $
       O.info
@@ -60,7 +62,8 @@ main = do
   yearBody <- renderFile "template/AOCYYYY.hs.template" $ values [(Imports, imports)]
   appBody <- renderFile "template/Main.hs.template" $ values [(Module, "Runner"), (Runner, "mainFor")]
   testBody <- renderFile "template/Main.hs.template" $ values [(Module, "Spec"), (Runner, "specFor")]
-  benchBody <- renderFile "template/Main.hs.template" $ values [(Module, "Bench"), (Runner, "benchFor")]
+  benchBody <-
+    renderFile "template/Main.hs.template" $ values [(Module, "Bench"), (Runner, "benchFor")]
   cabalBody <- renderFile "template/cabal-year.template" $ values [(Modules, modules)]
   problems <-
     concat
@@ -69,6 +72,7 @@ main = do
         , syncWiring opts yearBody appBody testBody benchBody
         , syncCabal opts cabalBody
         , syncFlake opts
+        , syncReadme opts
         ]
   unless (null problems) do
     putStrLn "Year bootstrap is not synchronized:"
@@ -174,6 +178,31 @@ syncFlake Opts{..} = do
     fp = "flake.nix"
     wanted = "default = advent-of-code.components.exes.aoc" <> show oYear <> ";"
 
+-- | Make sure README.md links to this year's wiki reflections, appending the
+-- line to the (contiguous) block of existing reflection links.
+syncReadme :: Opts -> IO [String]
+syncReadme Opts{..} = do
+  body <- T.readFile fp
+  let ls = T.lines body
+      isReflLine l = "*   [" `T.isPrefixOf` l && "/wiki/Reflections-" `T.isInfixOf` l
+      (pre, rest) = break isReflLine ls
+      (refls, post) = span isReflLine rest
+  if wanted `elem` ls
+    then pure []
+    else
+      if oCheck || null refls
+        then pure [fp <> " does not link " <> y <> " reflections"]
+        else [] <$ writeText fp (T.unlines (pre <> refls <> [wanted] <> post))
+  where
+    fp = "README.md"
+    y = show oYear
+    wanted =
+      T.pack $
+        printf
+          "*   [%s Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-%s)"
+          y
+          y
+
 writeText :: FilePath -> T.Text -> IO ()
 writeText fp body =
   createDirectoryIfMissing True (takeDirectory fp) *> T.writeFile fp body *> putStrLn ("wrote " <> fp)
@@ -200,7 +229,8 @@ type TemplateValues = M.Map Var T.Text
 
 dayCtx :: Integer -> Int -> TemplateValues
 dayCtx year day =
-  withYear year
+  withYear
+    year
     [ (Day, T.pack $ printf "%02d" day)
     , (DayShort, tshow day)
     ]

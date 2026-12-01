@@ -21,7 +21,8 @@ Reflections and detailed solutions are available on the wiki:
 *   [2022 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2022)
 *   [2023 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2023)
 *   [2024 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2024)
-
+*   [2025 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2025)
+*   [2026 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2026)
 
 I have fully migrated everything here except for [2017][] (my first year
 participating), which used a different organization system.
