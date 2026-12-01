@@ -21,8 +21,8 @@
 --     solution.  You can delete the type signatures completely and GHC
 --     will recommend what should go in place of the underscores.
 module AOC2026.Day01 (
-  -- day01a,
-  -- day01b
+  day01a,
+  day01b
 
 )
 where
@@ -55,11 +55,11 @@ day01a =
   MkSol
     { sParse =
         noFail $
-          lines
+          map (read @Int ). lines
     , sShow = show
     , sSolve =
         noFail $
-          id
+          product . map snd . take 3 . reverse . sortOn fst . freqList
     }
 
 day01b :: _ :~> _
@@ -69,5 +69,5 @@ day01b =
     , sShow = show
     , sSolve =
         noFail $
-          id
+          product . map snd . take 3 . sortOn fst . freqList
     }
