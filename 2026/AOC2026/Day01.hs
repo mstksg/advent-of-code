@@ -12,20 +12,20 @@ module AOC2026.Day01 (
 )
 where
 
-import AOC.Common (freqList)
+import AOC.Common (intFreqs, readAll)
 import AOC.Solver (noFail, type (:~>) (..))
+import qualified Data.IntMap as IM
 import Data.List (sortOn)
 import Data.Ord (Down (..))
-import Text.Read (readMaybe)
 
 day01a :: [Int] :~> Int
 day01a =
   MkSol
-    { sParse = traverse readMaybe . lines
+    { sParse = readAll . lines
     , sShow = show
     , sSolve =
         noFail $
-          product . map snd . take 3 . sortOn (Down . fst) . freqList
+          product . map fst . take 3 . sortOn (Down . snd) . IM.toList . intFreqs
     }
 
 day01b :: [Int] :~> Int
@@ -35,5 +35,5 @@ day01b =
     , sShow = show
     , sSolve =
         noFail $
-          product . map snd . take 3 . sortOn fst . freqList
+          product . map fst . take 3 . sortOn snd . IM.toList . intFreqs
     }
