@@ -1,6 +1,3 @@
-{-# OPTIONS_GHC -Wno-unused-imports #-}
-{-# OPTIONS_GHC -Wno-unused-top-binds #-}
-
 -- |
 -- Module      : AOC2026.Day02
 -- License     : BSD3
@@ -9,70 +6,42 @@
 -- Portability : non-portable
 --
 -- Day 2.  See "AOC.Solver" for the types used in this module!
---
--- After completing the challenge, it is recommended to:
---
--- *   Replace "AOC.Prelude" imports to specific modules (with explicit
---     imports) for readability.
--- *   Remove the @-Wno-unused-imports@ and @-Wno-unused-top-binds@
---     pragmas.
--- *   Replace the partial type signatures underscores in the solution
---     types @_ :~> _@ with the actual types of inputs and outputs of the
---     solution.  You can delete the type signatures completely and GHC
---     will recommend what should go in place of the underscores.
 module AOC2026.Day02 (
   day02a,
-  day02b
+  day02b,
 )
 where
 
-import AOC.Prelude
-import qualified Data.Graph.Inductive as G
-import qualified Data.IntMap as IM
-import qualified Data.IntMap.NonEmpty as NEIM
-import qualified Data.IntSet as IS
-import qualified Data.IntSet.NonEmpty as NEIS
-import qualified Data.List.NonEmpty as NE
-import qualified Data.List.PointedList as PL
-import qualified Data.List.PointedList.Circular as PLC
+import AOC.Solver (noFail, type (:~>) (..))
+import qualified Control.Foldl as F
+import Data.Finite (Finite, finites)
+import Data.Map (Map)
 import qualified Data.Map as M
-import qualified Data.Map.NonEmpty as NEM
-import qualified Data.OrdPSQ as PSQ
-import qualified Data.Sequence as Seq
-import qualified Data.Sequence.NonEmpty as NESeq
-import qualified Data.Set as S
-import qualified Data.Set.NonEmpty as NES
-import qualified Data.Text as T
-import qualified Data.Vector as V
-import qualified Linear as L
-import qualified Text.Megaparsec as P
-import qualified Text.Megaparsec.Char as P
-import qualified Text.Megaparsec.Char.Lexer as PP
+import Data.Maybe (fromMaybe)
 
-day02a :: _ :~> _
+colors :: Map Char (Finite 6)
+colors = M.fromList $ zip "roygbv" finites
+
+score :: [Finite 6] -> Int
+score xs = sum $ zipWith go (0 : xs) xs
+  where
+    go prev next = fromIntegral (next - (prev + 1)) + 1
+
+day02a :: [Finite 6] :~> Int
 day02a =
   MkSol
-    { sParse = noFail id
+    { sParse = traverse (`M.lookup` colors)
     , sShow = show
-    , sSolve =
-        noFail $ subtract 1 . fst . foldl' go (1, cycle "roygbv")
+    , sSolve = noFail score
     }
-  where
-    go (d, _:cs) p = (d + length a + 1, b)
-      where
-        (a,b) = span (/= p) cs
 
-day02b :: _ :~> _
+day02b :: [Int] :~> Int
 day02b =
   MkSol
-    { sParse = sParse day02a
+    { sParse = fmap (map fromIntegral) . traverse (`M.lookup` colors)
     , sShow = show
-    , sSolve =
-        noFail $
-          subtract 1 . fst . foldl' go (1, cycle "roygbv") . sortOn e
+    , sSolve = noFail $ F.fold do
+        count <- F.length
+        lastItem <- fromMaybe 0 <$> F.prefilter (> 0) F.minimum
+        pure $ 6 * (count - 1) + lastItem
     }
-  where
-    e = (M.fromList (flip zip [0..] $ 'r' : reverse "oygbv") M.!)
-    go (d, _:cs) p = (d + length a + 1, b)
-      where
-        (a,b) = span (/= p) cs
