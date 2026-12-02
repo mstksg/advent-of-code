@@ -24,6 +24,9 @@ let
                     ```
                     ${lib.removeSuffix "\n\n" (builtins.readFile daymap.benchmark)}
                     ```
+
+                    *(Code benchmarked might be different than the code
+                    described in the reflection writeup)*
                   '';
                 standaloneLink = lib.optionalString
                   (builtins.hasAttr "reflection" daymap)
