@@ -21,9 +21,8 @@
 --     solution.  You can delete the type signatures completely and GHC
 --     will recommend what should go in place of the underscores.
 module AOC2026.Day02 (
-  -- day02a,
-  -- day02b
-
+  day02a,
+  day02b
 )
 where
 
@@ -53,14 +52,15 @@ import qualified Text.Megaparsec.Char.Lexer as PP
 day02a :: _ :~> _
 day02a =
   MkSol
-    { sParse =
-        noFail $
-          lines
+    { sParse = noFail id
     , sShow = show
     , sSolve =
-        noFail $
-          id
+        noFail $ subtract 1 . fst . foldl' go (1, cycle "roygbv")
     }
+  where
+    go (d, _:cs) p = (d + length a + 1, b)
+      where
+        (a,b) = span (/= p) cs
 
 day02b :: _ :~> _
 day02b =
@@ -69,5 +69,10 @@ day02b =
     , sShow = show
     , sSolve =
         noFail $
-          id
+          subtract 1 . fst . foldl' go (1, cycle "roygbv") . sortOn e
     }
+  where
+    e = (M.fromList (flip zip [0..] $ 'r' : reverse "oygbv") M.!)
+    go (d, _:cs) p = (d + length a + 1, b)
+      where
+        (a,b) = span (/= p) cs
