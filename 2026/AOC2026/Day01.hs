@@ -46,7 +46,7 @@ insert3 k x t@Best3{..}
   | otherwise = Best3 k x firstKey firstItem secondKey secondItem
 {-# INLINE insert3 #-}
 
--- | Insert or move up an item whose key only got better
+-- | Insert or move up an item if its key has improved
 upsert3 :: Int -> Int -> Best3 -> Best3
 upsert3 k x t@Best3{..}
   | x == firstItem = t{firstKey = k}
