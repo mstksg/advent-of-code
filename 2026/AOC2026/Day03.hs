@@ -1,6 +1,3 @@
-{-# OPTIONS_GHC -Wno-unused-imports #-}
-{-# OPTIONS_GHC -Wno-unused-top-binds #-}
-
 -- |
 -- Module      : AOC2026.Day03
 -- License     : BSD3
@@ -9,86 +6,75 @@
 -- Portability : non-portable
 --
 -- Day 3.  See "AOC.Solver" for the types used in this module!
---
--- After completing the challenge, it is recommended to:
---
--- *   Replace "AOC.Prelude" imports to specific modules (with explicit
---     imports) for readability.
--- *   Remove the @-Wno-unused-imports@ and @-Wno-unused-top-binds@
---     pragmas.
--- *   Replace the partial type signatures underscores in the solution
---     types @_ :~> _@ with the actual types of inputs and outputs of the
---     solution.  You can delete the type signatures completely and GHC
---     will recommend what should go in place of the underscores.
 module AOC2026.Day03 (
   day03a,
-  day03b
-
+  day03b,
 )
 where
 
-import AOC.Prelude
-import qualified Data.Graph.Inductive as G
+import AOC.Common.Point (Point, parseAsciiSet)
+import AOC.Solver (noFail, type (:~>) (..))
+import Data.Foldable (toList)
+import Data.IntMap (IntMap)
 import qualified Data.IntMap as IM
-import qualified Data.IntMap.NonEmpty as NEIM
+import Data.IntSet (IntSet)
 import qualified Data.IntSet as IS
-import qualified Data.IntSet.NonEmpty as NEIS
-import qualified Data.List.NonEmpty as NE
-import qualified Data.List.PointedList as PL
-import qualified Data.List.PointedList.Circular as PLC
-import qualified Data.Map as M
-import qualified Data.Map.NonEmpty as NEM
-import qualified Data.OrdPSQ as PSQ
-import qualified Data.Sequence as Seq
-import qualified Data.Sequence.NonEmpty as NESeq
-import qualified Data.Set as S
-import qualified Data.Set.NonEmpty as NES
-import qualified Data.Text as T
-import qualified Data.Vector as V
-import qualified Linear as L
-import qualified Text.Megaparsec as P
-import qualified Text.Megaparsec.Char as P
-import qualified Text.Megaparsec.Char.Lexer as PP
+import Data.List (tails)
+import Data.Set (Set)
+import Linear.V2 (V2 (..))
 
-day03a :: _ :~> _
+scanLines :: Set Point -> IntMap IntSet
+scanLines pts =
+  IM.fromListWith
+    (<>)
+    [ (x, IS.singleton y)
+    | V2 x y <- toList pts
+    ]
+
+scanMember :: Point -> IntMap IntSet -> Bool
+scanMember (V2 x y) = any (y `IS.member`) . IM.lookup x
+
+day03a :: IntMap IntSet :~> Int
 day03a =
   MkSol
     { sParse =
         noFail $
-          parseAsciiSet (== '#')
+          scanLines . parseAsciiSet (== '#')
     , sShow = show
     , sSolve =
-        noFail $ \xs ->
-          getSum $ foldMap (\p@(V2 x y) -> 
-              Sum $ length
-                [ ()
-                  | p'@(V2 x' y') <- toList xs
-                , x' > x
-                , y' > y
-                , x' - x == y' - y
-                , V2 x y' `S.member` xs
-                , V2 x' y `S.member` xs
-                ]
-                ) xs
+        noFail \pts ->
+          length
+            [ ()
+            | (x, ys) <- IM.toList pts
+            , y : ys' <- tails $ IS.toList ys
+            , y' <- ys'
+            , let d = y' - y
+            , V2 (x + d) y `scanMember` pts
+            , V2 (x + d) (y + d) `scanMember` pts
+            ]
     }
 
-day03b :: _ :~> _
+day03b :: IntMap IntSet :~> Int
 day03b =
   MkSol
-    { sParse = sParse day03a
+    { sParse =
+        noFail $
+          scanLines . parseAsciiSet (== '#')
     , sShow = show
     , sSolve =
-        noFail $ \xs ->
-          getSum $ foldMap (\p@(V2 x y) -> 
-              Sum $ length
-                [ ()
-                  | p'@(V2 x' y') <- toList xs
-                , let d0@(V2 dx dy) = p' - p
-                      dd = V2 (-dy) dx
-                , dx > 0
-                , dy >= 0
-                , (p + dd) `S.member` xs
-                , (p + dd + d0) `S.member` xs
-                ]
-                ) xs
+        noFail \pts ->
+          length
+            [ ()
+            | (x, ys) : xys <- tails $ IM.toList pts
+            , y : ys' <- tails $ IS.toList ys
+            , let p = V2 x y
+                  sameLineCandidates, laterLineCandidates :: [Point]
+                  sameLineCandidates = V2 x <$> ys'
+                  laterLineCandidates = [V2 x' y' | (x', ys'') <- xys, y' <- IS.toList $ IS.dropWhileAntitone (<= y) ys'']
+            , p' <- sameLineCandidates ++ laterLineCandidates
+            , let V2 dx dy = p' - p
+                  d' = V2 (-dy) dx
+            , (p + d') `scanMember` pts
+            , (p' + d') `scanMember` pts
+            ]
     }
