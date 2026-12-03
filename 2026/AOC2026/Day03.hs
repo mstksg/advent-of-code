@@ -21,8 +21,8 @@
 --     solution.  You can delete the type signatures completely and GHC
 --     will recommend what should go in place of the underscores.
 module AOC2026.Day03 (
-  -- day03a,
-  -- day03b
+  day03a,
+  day03b
 
 )
 where
@@ -55,11 +55,21 @@ day03a =
   MkSol
     { sParse =
         noFail $
-          lines
+          parseAsciiSet (== '#')
     , sShow = show
     , sSolve =
-        noFail $
-          id
+        noFail $ \xs ->
+          getSum $ foldMap (\p@(V2 x y) -> 
+              Sum $ length
+                [ ()
+                  | p'@(V2 x' y') <- toList xs
+                , x' > x
+                , y' > y
+                , x' - x == y' - y
+                , V2 x y' `S.member` xs
+                , V2 x' y `S.member` xs
+                ]
+                ) xs
     }
 
 day03b :: _ :~> _
@@ -68,6 +78,17 @@ day03b =
     { sParse = sParse day03a
     , sShow = show
     , sSolve =
-        noFail $
-          id
+        noFail $ \xs ->
+          getSum $ foldMap (\p@(V2 x y) -> 
+              Sum $ length
+                [ ()
+                  | p'@(V2 x' y') <- toList xs
+                , let d0@(V2 dx dy) = p' - p
+                      dd = V2 (-dy) dx
+                , dx > 0
+                , dy >= 0
+                , (p + dd) `S.member` xs
+                , (p + dd + d0) `S.member` xs
+                ]
+                ) xs
     }
