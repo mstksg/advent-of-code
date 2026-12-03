@@ -14,6 +14,7 @@ where
 
 import AOC.Common.Point (parseScanLineSet, scanLineMember)
 import AOC.Solver (noFail, type (:~>) (..))
+import Control.Monad (guard)
 import Data.IntMap (IntMap)
 import qualified Data.IntMap as IM
 import Data.IntSet (IntSet)
@@ -27,16 +28,13 @@ day03a =
     { sParse = noFail $ parseScanLineSet (== '#')
     , sShow = show
     , sSolve =
-        noFail \pts ->
-          length
-            [ ()
-            | (y, xs) <- IM.toList pts
-            , x : xs' <- tails $ IS.toList xs
-            , x' <- xs'
-            , let y' = y + x' - x
-            , V2 x y' `scanLineMember` pts
-            , V2 x' y' `scanLineMember` pts
-            ]
+        noFail \pts -> length do
+          (y, xs) <- IM.toList pts
+          x : xs' <- tails $ IS.toList xs
+          x' <- xs'
+          let y' = y + x' - x
+          guard $ V2 x y' `scanLineMember` pts
+          guard $ V2 x' y' `scanLineMember` pts
     }
 
 day03b :: IntMap IntSet :~> Int
@@ -46,16 +44,14 @@ day03b =
     , sShow = show
     , sSolve =
         noFail \pts ->
-          length
-            [ ()
-            | yxs@((y, xs) : _) <- tails $ IM.toList pts
-            , x <- IS.toList xs
-            , let p = V2 x y
-            , (y', xs') <- yxs
-            , x' <- IS.toList $ IS.dropWhileAntitone (<= x) xs'
-            , let p' = V2 x' y'
-                  d = perp $ p' - p
-            , (p + d) `scanLineMember` pts
-            , (p' + d) `scanLineMember` pts
-            ]
+          length do
+            yxs@((y, xs) : _) <- tails $ IM.toList pts
+            x <- IS.toList xs
+            let p = V2 x y
+            (y', xs') <- yxs
+            x' <- IS.toList . snd . IS.split x $ xs'
+            let p' = V2 x' y'
+                d = perp $ p' - p
+            guard $ (p + d) `scanLineMember` pts
+            guard $ (p' + d) `scanLineMember` pts
     }
