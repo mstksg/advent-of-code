@@ -48,6 +48,8 @@ module AOC.Common.Point (
   parseAsciiMap,
   asciiGrid,
   parseAsciiSet,
+  parseScanLineSet,
+  scanLineMember,
   ScanPoint (..),
   displayAsciiMap,
   displayAsciiSet,
@@ -76,6 +78,7 @@ import qualified Advent.OCR as OCR
 import Control.DeepSeq
 import qualified Control.Foldl as F
 import Control.Lens
+import Control.Monad (guard)
 import Data.Char
 import Data.Finitary
 import Data.Finite
@@ -83,6 +86,10 @@ import Data.Finite.Internal
 import Data.Foldable
 import Data.Group
 import Data.Hashable
+import Data.IntMap (IntMap)
+import qualified Data.IntMap as IM
+import Data.IntSet (IntSet)
+import qualified Data.IntSet as IS
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Map (Map)
@@ -478,6 +485,19 @@ asciiGrid = conjoined traverse $ \pcfa ->
     . concat
     . zipWith (\y -> zipWith (\x -> indexed pcfa (V2 x y :: Point)) [0 ..]) [0 ..]
     . lines
+
+parseScanLineSet :: (Char -> Bool) -> String -> IntMap IntSet
+parseScanLineSet f =
+  IM.fromDistinctAscList
+    . filter (not . IS.null . snd)
+    . zip [0 ..]
+    . map (IS.fromList . mapMaybe go . zip [0 ..])
+    . lines
+  where
+    go (i, x) = i <$ guard (f x)
+
+scanLineMember :: Point -> IntMap IntSet -> Bool
+scanLineMember (V2 x y) = any (x `IS.member`) . IM.lookup y
 
 displayAsciiMap ::
   -- | default tile
