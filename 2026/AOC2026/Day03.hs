@@ -33,9 +33,9 @@ day03a =
             | (y, xs) <- IM.toList pts
             , x : xs' <- tails $ IS.toList xs
             , x' <- xs'
-            , let d = x' - x
-            , V2 x (y + d) `scanLineMember` pts
-            , V2 (x + d) (y + d) `scanLineMember` pts
+            , let y' = y + x' - x
+            , V2 x y' `scanLineMember` pts
+            , V2 x' y' `scanLineMember` pts
             ]
     }
 
