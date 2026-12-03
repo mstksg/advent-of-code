@@ -12,9 +12,6 @@ scanLines =
     . zip [0 ..]
     . map (IS.fromList . map fst . filter ((== '#') . snd) . zip [0 ..])
     . lines
-  where
-    go (i, '#') = Just i
-    go _ = Nothing
 ```
 
 Now for both parts we can use the `tails` iteration trick, which lets us pick
@@ -32,7 +29,7 @@ than it". So the loop is:
 scanLineMember :: V2 Int -> IntMap IntSet -> Bool
 scanLineMember (V2 x y) = any (x `IS.member`) . IM.lookup y
 
-part1 :: IntMap Set -> Int
+part1 :: IntMap IntSet -> Int
 part1 pts = length do
     (y, xs) <- IM.toList pts
     x : xs' <- tails $ IS.toList xs
@@ -54,7 +51,7 @@ perpendicular direction from the first to second corner to find the candidate
 third and fourth corners.
 
 ```haskell
-part2 :: IntMap Set -> Int
+part2 :: IntMap IntSet -> Int
 part2 pts = length do
     yxs@((y, xs) : _) <- tails $ IM.toList pts
     x <- IS.toList xs
