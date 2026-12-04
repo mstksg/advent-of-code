@@ -52,7 +52,8 @@ backfill prefix suffix = res
     pick r _ = r -- no need
 ```
 
-And yeah that should be it
+And yeah that should be it. Use `inits` and `tails` to iterate over the
+possible prefixes-suffixes, starting with the shorter prefixes.
 
 ```haskell
 bestCost :: String -> Int
