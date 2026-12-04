@@ -35,7 +35,7 @@ obvious if we leave those as `?`s:
 ```
 ?g?rgy?g?rgb
 rgy?g?rgb...
-^^^^^^^^^
+^^^^^^^^!
 ```
 
 One nice way to back-fill this is to just zip the result with a lagged version of
