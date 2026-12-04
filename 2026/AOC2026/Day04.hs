@@ -1,6 +1,3 @@
-{-# OPTIONS_GHC -Wno-unused-imports #-}
-{-# OPTIONS_GHC -Wno-unused-top-binds #-}
-
 -- |
 -- Module      : AOC2026.Day04
 -- License     : BSD3
@@ -9,94 +6,65 @@
 -- Portability : non-portable
 --
 -- Day 4.  See "AOC.Solver" for the types used in this module!
---
--- After completing the challenge, it is recommended to:
---
--- *   Replace "AOC.Prelude" imports to specific modules (with explicit
---     imports) for readability.
--- *   Remove the @-Wno-unused-imports@ and @-Wno-unused-top-binds@
---     pragmas.
--- *   Replace the partial type signatures underscores in the solution
---     types @_ :~> _@ with the actual types of inputs and outputs of the
---     solution.  You can delete the type signatures completely and GHC
---     will recommend what should go in place of the underscores.
 module AOC2026.Day04 (
   day04a,
-  day04b
+  day04b,
 )
 where
 
-import AOC.Prelude
-import qualified Data.Graph.Inductive as G
-import qualified Data.IntMap as IM
-import qualified Data.IntMap.NonEmpty as NEIM
-import qualified Data.IntSet as IS
-import qualified Data.IntSet.NonEmpty as NEIS
-import qualified Data.List.NonEmpty as NE
-import qualified Data.List.PointedList as PL
-import qualified Data.List.PointedList.Circular as PLC
-import qualified Data.Map as M
-import qualified Data.Map.NonEmpty as NEM
-import qualified Data.OrdPSQ as PSQ
-import qualified Data.Sequence as Seq
-import qualified Data.Sequence.NonEmpty as NESeq
-import qualified Data.Set as S
-import qualified Data.Set.NonEmpty as NES
-import qualified Data.Text as T
-import qualified Data.Vector as V
-import qualified Linear as L
-import qualified Text.Megaparsec as P
-import qualified Text.Megaparsec.Char as P
-import qualified Text.Megaparsec.Char.Lexer as PP
+import AOC.Common (slices)
+import AOC.Solver (noFail, type (:~>) (..))
+import Data.Function (fix)
+import Data.List (find)
 
--- bg???
--- ?r???
--- ?y?????
--- ????yy??
--- ??yv
+-- | Returns `prefix ++ suffix`, but, using the length of the prefix as a
+-- period N, replace all ?s with their solved value N steps back.
+--
+-- ie, with prefix "?g?" and suffix "rgy?g?rgb", it would concatenate to get
+-- "?g?rgy?g?rgb", then "backfill" the ?s with their values three steps back
+-- to get "?g?rgyrgyrgb"
+--
+-- ?g?rgy?g?rgb
+--    r<-^  
+--      y<-^
+-- ?g?rgyrgyrgb
+backfill :: String -> String -> String
+backfill prefix suffix = fix \res ->
+  prefix ++ zipWith pick suffix res
+  where
+    pick '?' p = p -- backfill please
+    pick r _ = r -- no need
 
-candidates :: [(Int, String)]
-candidates = [1..8] >>= \n -> (n,) <$> replicateM n "roygbv"
--- ??r??g?
+-- | Once we backfill, we can just compare the string to its lagged version,
+-- ignoring ?s
+goodPrefix :: String -> String -> Bool
+goodPrefix prefix suffix = and $ zipWith goodMatch (backfill prefix suffix) suffix
+  where
+    goodMatch '?' _ = True
+    goodMatch _ '?' = True
+    goodMatch r c = r == c
 
-day04a :: _ :~> _
+bestCost :: String -> Int
+bestCost xs =
+  maybe (length xs) fst
+    . find (uncurry goodPrefix . snd)
+    . drop 1
+    . zip [0 ..]
+    . slices
+    $ xs
+
+day04a :: [String] :~> Int
 day04a =
   MkSol
-    { sParse =
-        noFail $
-          lines
+    { sParse = noFail lines
     , sShow = show
-    , sSolve =
-        noFail $ sum . map solve
+    , sSolve = noFail $ sum . map bestCost
     }
 
-canPrint '?' c = True
-canPrint x y = x == y
-
-day04b :: _ :~> _
+day04b :: String :~> Int
 day04b =
   MkSol
-    { sParse = fmap concat . sParse day04a
+    { sParse = noFail $ concat . lines
     , sShow = show
-    , sSolve =
-        noFail $ \xs ->
-          fst . head . filter (extrapolate . snd) . tail . zip [0..] $ zip (inits xs) (tails xs)
+    , sSolve = noFail bestCost
     }
-  where
-    extrapolate (xs, ys) = and $ zipWith canPrint2 ys (cycle xs)
-
-canPrint2 '?' c = True
-canPrint2 c '?' = True
-canPrint2 x y = x == y
-
-
-solve str = head
-        [ i
-          | (i, c) <- candidatesN (length str)
-        , and $ zipWith canPrint str (cycle c)
-        ]
-
--- candidatesN :: [(Int, String)]
-candidatesN q = [1..q] >>= \n -> (n,) <$> replicateM n "roygbv"
--- ??r??g?
-

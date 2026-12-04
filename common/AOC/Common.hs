@@ -72,6 +72,7 @@ module AOC.Common (
   sortedSlidingWindows,
   sortedSlidingWindowsInt,
   middleVal,
+  slices,
   clearOut,
   foldMapPar,
   foldMapPar1,
@@ -648,6 +649,10 @@ middleVal xs0 = go xs0 xs0
     go (_ : xs) (_ : _ : ys) = go xs ys
     go (x : _) _ = Just x
     go [] _ = Nothing
+
+-- | slices "abc" == [("","abc"),("a","bc"),("ab","c"),("abc","")]
+slices :: [a] -> [([a],[a])]
+slices xs = zip (L.inits xs) (L.tails xs)
 
 -- | Get the key-value pair corresponding to the maximum value in the map
 maximumVal :: Ord b => Map a b -> Maybe (a, b)
