@@ -21,9 +21,8 @@
 --     solution.  You can delete the type signatures completely and GHC
 --     will recommend what should go in place of the underscores.
 module AOC2026.Day04 (
-  -- day04a,
-  -- day04b
-
+  day04a,
+  day04b
 )
 where
 
@@ -50,6 +49,16 @@ import qualified Text.Megaparsec as P
 import qualified Text.Megaparsec.Char as P
 import qualified Text.Megaparsec.Char.Lexer as PP
 
+-- bg???
+-- ?r???
+-- ?y?????
+-- ????yy??
+-- ??yv
+
+candidates :: [(Int, String)]
+candidates = [1..8] >>= \n -> (n,) <$> replicateM n "roygbv"
+-- ??r??g?
+
 day04a :: _ :~> _
 day04a =
   MkSol
@@ -58,16 +67,36 @@ day04a =
           lines
     , sShow = show
     , sSolve =
-        noFail $
-          id
+        noFail $ sum . map solve
     }
+
+canPrint '?' c = True
+canPrint x y = x == y
 
 day04b :: _ :~> _
 day04b =
   MkSol
-    { sParse = sParse day04a
+    { sParse = fmap concat . sParse day04a
     , sShow = show
     , sSolve =
-        noFail $
-          id
+        noFail $ \xs ->
+          fst . head . filter (extrapolate . snd) . tail . zip [0..] $ zip (inits xs) (tails xs)
     }
+  where
+    extrapolate (xs, ys) = and $ zipWith canPrint2 ys (cycle xs)
+
+canPrint2 '?' c = True
+canPrint2 c '?' = True
+canPrint2 x y = x == y
+
+
+solve str = head
+        [ i
+          | (i, c) <- candidatesN (length str)
+        , and $ zipWith canPrint str (cycle c)
+        ]
+
+-- candidatesN :: [(Int, String)]
+candidatesN q = [1..q] >>= \n -> (n,) <$> replicateM n "roygbv"
+-- ??r??g?
+
