@@ -17,17 +17,19 @@ import AOC.Solver (noFail, type (:~>) (..))
 import Data.Function (fix)
 import Data.List (find)
 
--- | Returns `prefix ++ suffix`, but, using the length of the prefix as a
+-- | Returns @prefix ++ suffix@, but, using the length of the prefix as a
 -- period N, replace all ?s with their solved value N steps back.
 --
 -- ie, with prefix "?g?" and suffix "rgy?g?rgb", it would concatenate to get
 -- "?g?rgy?g?rgb", then "backfill" the ?s with their values three steps back
 -- to get "?g?rgyrgyrgb"
 --
+-- @
 -- ?g?rgy?g?rgb
---    r<-^  
+--    r<-^
 --      y<-^
 -- ?g?rgyrgyrgb
+-- @
 backfill :: String -> String -> String
 backfill prefix suffix = fix \res ->
   prefix ++ zipWith pick suffix res
@@ -35,8 +37,8 @@ backfill prefix suffix = fix \res ->
     pick '?' p = p -- backfill please
     pick r _ = r -- no need
 
--- | Once we backfill, we can just compare the string to its lagged version,
--- ignoring ?s
+-- | Once we backfill, we can just compare the backfilled string to its lagged
+-- version, ignoring ?s
 goodPrefix :: String -> String -> Bool
 goodPrefix prefix suffix = and $ zipWith goodMatch (backfill prefix suffix) suffix
   where
