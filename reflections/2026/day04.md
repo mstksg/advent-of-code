@@ -47,7 +47,7 @@ already `res`, how would you compute lagged items of it?"
 backfill :: String -> String -> String
 backfill prefix suffix = res
   where
-    res = prefix ++ zipWith pick suffix res
+    res = prefix ++ zipWith pick suffix res   -- recursively refer it itself
     pick '?' p = p -- backfill please
     pick r _ = r -- no need
 ```
