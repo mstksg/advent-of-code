@@ -15,7 +15,7 @@ where
 import AOC.Common (decimalDigit, floodFill, _Digits)
 import AOC.Solver (noFail, type (:~>) (..))
 import Control.DeepSeq (NFData)
-import Control.Lens (mapped, over, review, view, (^?))
+import Control.Lens (mapped, over, (^?))
 import Control.Monad (replicateM)
 import Data.Containers.ListUtils (nubOrd)
 import Data.Finite (Finite, weakenN)
@@ -49,7 +49,7 @@ runButt = \case
   DIV c -> (`div` c)
   REPLACE c d -> over (_Digits @10 . mapped) \r -> if r == c then d else r
   APPEND c -> (+ c) . (* 10)
-  OCT -> review (_Digits @10) . map weakenN . view (_Digits @8)
+  OCT -> over (_Digits @8 @10 . mapped) weakenN
   BKSP -> (`div` 10)
 
 day05a :: [Button] :~> Int
