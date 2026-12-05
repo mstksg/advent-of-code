@@ -9,6 +9,7 @@ module AOC.Main.Runner (mainFor) where
 import AOC.Discover
 import AOC.Run
 import AOC.Run.Config
+import AOC.Run.GenTests
 import AOC.Util
 import Advent.Types
 import Control.Applicative
@@ -22,6 +23,7 @@ import Data.IORef
 import qualified Data.List as L
 import qualified Data.Map as M
 import Data.Maybe
+import qualified Data.Text as T
 import Lens.Micro
 import Options.Applicative
 import qualified System.Console.ANSI as ANSI
@@ -34,6 +36,7 @@ data Mode
   | MView MainViewOpts
   | MSubmit MainSubmitOpts
   | MCheck MainCheckOpts
+  | MGenTests ChallengeSpec String Bool
   | MList
 
 data Opts = O
@@ -61,6 +64,9 @@ mainFor cb@CB{..} = do
     MView mvo -> void $ mainView cb cfg mvo
     MSubmit mso -> void $ mainSubmit cb cfg mso
     MCheck mco -> void $ mainCheck cb cfg mco
+    MGenTests spec model overwrite -> do
+      written <- genTests (T.pack model) overwrite (_cfgSession cfg) _cbYear spec
+      forM_ written $ liftIO . printf "Wrote %s\n"
     MList -> liftIO . putStrLn $ concat ["[", availableDays, "]"]
   forOf_ _Left out $ \e -> do
     withColor ANSI.Vivid ANSI.Red $
@@ -164,6 +170,10 @@ parseOpts inputCache = do
           info (MRun <$> parseBench <**> helper) (progDesc "Alias for run --bench")
       , command "countdown" $
           info (MView <$> parseCountdown <**> helper) (progDesc "Alias for view --countdown")
+      , command "gen-tests" $
+          info
+            (parseGenTests <**> helper)
+            (progDesc "Generate test data from the prompt's stated examples, using a local ollama model")
       , command "list" $
           info (pure MList) (progDesc "Show available days")
       ]
@@ -206,6 +216,25 @@ parseOpts inputCache = do
               | takeStdin = \(CS d _) -> pullStdin inputCache d
               | otherwise = \_ -> pure Nothing
          in MRO{..}
+    parseGenTests :: Parser Mode
+    parseGenTests = do
+      spec <- parseChallengeSpec
+      model <-
+        strOption . mconcat $
+          [ long "model"
+          , short 'm'
+          , metavar "MODEL"
+          , value (T.unpack defaultTestModel)
+          , showDefault
+          , help "ollama model to use"
+          ]
+      overwrite <-
+        switch . mconcat $
+          [ long "force"
+          , short 'f'
+          , help "Overwrite existing test data"
+          ]
+      pure $ MGenTests spec model overwrite
     parseView :: Parser MainViewOpts
     parseView = do
       _mvoSpec <- parseTestSpec

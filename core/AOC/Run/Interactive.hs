@@ -27,6 +27,10 @@ module AOC.Run.Interactive (
   viewPrompt,
   waitForPrompt,
   submitSolution,
+  genTestData,
+  genTestDataForce,
+  genTestDataWith,
+  defaultTestModel,
 
   -- ** No Answers
   execSolution_,
@@ -37,6 +41,9 @@ module AOC.Run.Interactive (
   viewPrompt_,
   waitForPrompt_,
   submitSolution_,
+  genTestData_,
+  genTestDataForce_,
+  genTestDataWith_,
 
   -- * Load Inputs
   loadInput,
@@ -53,6 +60,7 @@ where
 import AOC.Discover
 import AOC.Run
 import AOC.Run.Config
+import AOC.Run.GenTests
 import AOC.Run.Load
 import AOC.Solver
 import AOC.Util
@@ -183,6 +191,35 @@ execSolutionWith_ ::
   String ->
   IO ()
 execSolutionWith_ ri = void . execSolutionWith ri
+
+-- | Generate test data from the prompt's stated examples using a local
+-- ollama model (see "AOC.Run.GenTests").  If test data already exists, it
+-- is left alone and a warning says whether the generated data matches.
+genTestData :: RunInteractive -> IO (Maybe FilePath)
+genTestData = genTestDataWith defaultTestModel False
+
+-- | 'genTestData', overwriting existing test data
+genTestDataForce :: RunInteractive -> IO (Maybe FilePath)
+genTestDataForce = genTestDataWith defaultTestModel True
+
+-- | Result-suppressing version of 'genTestDataForce'.
+genTestDataForce_ :: RunInteractive -> IO ()
+genTestDataForce_ = void . genTestDataForce
+
+-- | 'genTestData' with a choice of model, and whether or not to overwrite
+-- existing test data
+genTestDataWith :: Text -> Bool -> RunInteractive -> IO (Maybe FilePath)
+genTestDataWith model overwrite RI{..} = eitherIO do
+  sess <- liftIO $ session defConfPath
+  genTests model overwrite sess _riYear _riSpec
+
+-- | Result-suppressing version of 'genTestDataWith'.
+genTestDataWith_ :: Text -> Bool -> RunInteractive -> IO ()
+genTestDataWith_ model overwrite = void . genTestDataWith model overwrite
+
+-- | Result-suppressing version of 'genTestData'.
+genTestData_ :: RunInteractive -> IO ()
+genTestData_ = void . genTestData
 
 -- | Result-suppressing version of 'testSolution'.
 testSolution_ :: RunInteractive -> IO ()

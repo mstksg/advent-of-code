@@ -64,6 +64,7 @@ library aoc-core
     , microlens
     , microlens-th
     , mtl
+    , ollama-haskell        >=0.4
     , optparse-applicative
     , pandoc
     , parser-combinators
@@ -82,6 +83,7 @@ library aoc-core
     AOC.Main.Spec
     AOC.Run
     AOC.Run.Config
+    AOC.Run.GenTests
     AOC.Run.Interactive
     AOC.Run.Load
     AOC.Solver
