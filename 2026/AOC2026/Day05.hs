@@ -37,7 +37,7 @@ parseButt :: String -> Maybe Button
 parseButt = \case
   '*' : ns -> MUL <$> readMaybe ns
   '/' : ns -> DIV <$> readMaybe ns
-  c : '-' : '>' : d : [] -> REPLACE <$> c ^? decimalDigit <*> d ^? decimalDigit
+  [c, '-', '>', d] -> REPLACE <$> c ^? decimalDigit <*> d ^? decimalDigit
   "oct" -> Just OCT
   "bksp" -> Just BKSP
   c -> APPEND <$> readMaybe c
@@ -69,16 +69,8 @@ day05b =
     , sShow = show
     , sSolve =
         noFail $
-          sum . flip floodFill (S.singleton 0) . go
+          sum
+            . flip floodFill (S.singleton 0)
+            . fmap (S.fromList . filter (<= 9999))
+            . traverse runButt
     }
-  where
-    go butts x = S.fromList . filter (<= 9999) $ (`runButt` x) <$> butts
-
--- runBut :: String -> Int -> Int
--- runBut = \case
---   "bksp" -> (`div` 10)
---   "oct" -> read . ($ "") . showIntAtBase 8 intToDigit
---   '*':ns -> (* read ns)
---   '/':ns -> (`div` read ns)
---   c:'-':'>':q:[] -> read . map (\a -> if a == c then q else a) . show
---   c -> (+ read c) . (*10)
