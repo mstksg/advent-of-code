@@ -17,34 +17,32 @@ import AOC.Solver (noFail, type (:~>) (..))
 import Data.Function (fix)
 import Data.List (find)
 
--- | Returns @prefix ++ suffix@, but, using the length of the prefix as a
--- period N, replace all ?s with their solved value N steps back.
+-- | Checks if @prefix ++ suffix@ can be periodic with period N (the length
+-- of the prefix). Backfills all ?s with their solved value N steps back, and
+-- any conflict with that value with a '!', then looks for a '!'.
 --
 -- ie, with prefix "?g?" and suffix "rgy?g?rgb", it would concatenate to get
 -- "?g?rgy?g?rgb", then "backfill" the ?s with their values three steps back
--- to get "?g?rgyrgyrgb"
+-- to get "?g?rgyrgyrgb", and mark the b/y conflict to get "?g?rgyrgyrg!"
 --
 -- @
 -- ?g?rgy?g?rgb
 --    r<-^
 --      y<-^
--- ?g?rgyrgyrgb
+-- ?g?rgyrgyrg!
+--         ^--^ conflict
 -- @
-backfill :: String -> String -> String
-backfill prefix suffix = fix \res ->
+--
+-- Lazy and short-circuiting.
+goodPrefix :: String -> String -> Bool
+goodPrefix prefix suffix = notElem '!' $ fix \res ->
   prefix ++ zipWith pick suffix res
   where
     pick '?' p = p -- backfill please
-    pick r _ = r -- no need
-
--- | Once we backfill, we can just compare the backfilled string to its lagged
--- version, ignoring ?s
-goodPrefix :: String -> String -> Bool
-goodPrefix prefix suffix = and $ zipWith goodMatch (backfill prefix suffix) suffix
-  where
-    goodMatch '?' _ = True
-    goodMatch _ '?' = True
-    goodMatch r c = r == c
+    pick r p
+      | p == r = r -- consistent
+      | p == '?' = r -- nothing to conflic with
+      | otherwise = '!' -- conflict
 
 bestCost :: String -> Int
 bestCost xs =

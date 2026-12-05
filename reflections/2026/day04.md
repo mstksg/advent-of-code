@@ -1,56 +1,48 @@
 Here is a chance to do some neat knot-tying.
 
 Let's say that we want to evaluate if `?g?rgy?g?rgb` can be filled at cost 3.
-That means that that initial `?g?` string has to be tiled at period 3. To get
-anywhere with this, we'll have to fill in the `?`s consistently. We can just
-jump back 3 from each one until we get a valid letter.
+That means that that initial `?g?` string has to be tiled at period 3: every
+letter has to agree with the letter 3 steps back. We can step through the
+string lagged with itself 3 steps.
+
+The tricky thing is the `?`s which need to be filled _consistently_. To do
+this, we will build a back-filled string that is compared with itself lagged by
+3 steps.
+
+-   If the current position is `?`, our backfilled value is the value three
+    items back in the backfilled string.
+-   If the current position is non-`?`, we can check the conflict:
+    -   If it's the same as the value 3 steps back in the backfilled string,
+        we're fine
+    *   Otherwise, we have an inconsistency, and we can mark it with a special
+        value like `!`.
+
+By doing this, "bad cycles" and "inconsistent `?`"s both resolve themselves,
+since `?`s solidify in the backfilled string as we step through.
 
 ```
 ?g?rgy?g?rgb
    r<-^
      y<-^
-?g?rgyrgyrgb
+?g?rgyrgyrg!
+        ^--^ conflict
 ```
-
-Once we backfill the `?` we can just literally compare the suffix with the
-whole backfilled string, ignoring `?`s:
 
 ```haskell
 goodPrefix :: String -> String -> Bool
-goodPrefix prefix suffix = and $ zipWith goodMatch (backfill prefix suffix) suffix
-  where
-    goodMatch r c = r == '?' || c == '?' || r == c
-```
-
-```
-?g?rgyrgyrgb
-rgyrgyrgb...
-^^^^^^^^x
-```
-
-And we can see that the tiling has a failure! It tries to unify `y` with `b`.
-And note that we need the backfilling to see this, because otherwise it is not
-obvious if we leave those as `?`s:
-
-```
-?g?rgy?g?rgb
-rgy?g?rgb...
-^^^^^^^^!
-```
-
-One nice way to back-fill this is to just zip the result with a lagged version of
-itself (in this case, three steps back) and take the lagged version if you are
-at a `?`. The knot tying is: "assume you have the correct back-filled list
-already `res`, how would you compute lagged items of it?"
-
-```haskell
-backfill :: String -> String -> String
-backfill prefix suffix = res
+goodPrefix prefix suffix = '!' `notElem` res
   where
     res = prefix ++ zipWith pick suffix res   -- recursively refer it itself
     pick '?' p = p -- backfill please
-    pick r _ = r -- no need
+    pick r p
+      | r == p = r -- consistent
+      | p == '?' = r -- nothing to conflic with
+      | otherwise = '!' -- conflict
 ```
+
+As a final check, we can check if we have any `!` conflicts. And, `notElem` is
+short-circuiting via laziness so we only check and fill as far as we need until
+we find the first conflict.
 
 And yeah that should be it. Use `inits` and `tails` to iterate over the
 possible prefixes-suffixes, starting with the shorter prefixes.
