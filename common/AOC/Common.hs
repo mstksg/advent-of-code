@@ -134,6 +134,7 @@ module AOC.Common (
   listDigits,
   unListDigits,
   _DigitList,
+  _Digits,
 
   -- * Integers
   egcd,
@@ -204,6 +205,7 @@ import qualified Data.Map.NonEmpty as NEM
 import Data.Maybe
 import qualified Data.MemoCombinators as Memo
 import qualified Data.OrdPSQ as OrdPSQ
+import Data.Proxy (Proxy (..))
 import Data.Semigroup
 import Data.Sequence (Seq (..))
 import qualified Data.Sequence as Seq
@@ -651,7 +653,7 @@ middleVal xs0 = go xs0 xs0
     go [] _ = Nothing
 
 -- | slices "abc" == [("","abc"),("a","bc"),("ab","c"),("abc","")]
-slices :: [a] -> [([a],[a])]
+slices :: [a] -> [([a], [a])]
 slices xs = zip (L.inits xs) (L.tails xs)
 
 -- | Get the key-value pair corresponding to the maximum value in the map
@@ -1166,6 +1168,15 @@ unListDigits = foldr (\x acc -> x + acc * 10) 0
 
 _DigitList :: Integral a => Iso' a [a]
 _DigitList = iso listDigits unListDigits
+
+-- | Base-n digits, least significant first, with 0 as [0] (like 'show').
+-- Not lawful for lists with trailing zeros, or negative numbers
+_Digits :: forall n a. (KnownNat n, Integral a) => Iso' a [Finite n]
+_Digits = iso toDigits (foldr (\d acc -> fromIntegral (getFinite d) + acc * b) 0)
+  where
+    b = fromIntegral (natVal (Proxy @n))
+    toDigits 0 = [0]
+    toDigits x0 = L.unfoldr (\x -> [(modulo (fromIntegral x), x `div` b) | x > 0]) x0
 
 memo4 ::
   Memo.Memo a ->
