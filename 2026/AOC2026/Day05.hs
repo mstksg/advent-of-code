@@ -19,6 +19,7 @@ import Control.Lens (mapped, over, review, view, (^?))
 import Control.Monad (replicateM)
 import Data.Containers.ListUtils (nubOrd)
 import Data.Finite (Finite, weakenN)
+import Data.Profunctor (rmap)
 import qualified Data.Set as S
 import GHC.Generics (Generic)
 import Text.Read (readMaybe)
@@ -71,6 +72,6 @@ day05b =
         noFail $
           sum
             . flip floodFill (S.singleton 0)
-            . fmap (S.fromList . filter (<= 9999))
+            . rmap (S.fromList . filter (<= 9999))
             . traverse runButt
     }
