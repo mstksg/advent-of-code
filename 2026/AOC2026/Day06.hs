@@ -1,6 +1,6 @@
+{-# LANGUAGE NamedFieldPuns #-}
 {-# OPTIONS_GHC -Wno-unused-imports #-}
 {-# OPTIONS_GHC -Wno-unused-top-binds #-}
-{-# LANGUAGE NamedFieldPuns #-}
 
 -- |
 -- Module      : AOC2026.Day06
@@ -80,12 +80,12 @@ day06a =
     , sSolve =
         \mp -> do
           let conns = allConns mp
-          corners <- cornersOf conns
-          let dists = floodFillSteps (neighbs conns) (S.fromList (toList corners))
-          listToMaybe . map fst . sortOn (Down . snd) $ M.toList dists
+          corners <- S.fromList . toList <$> cornersOf conns
+          let dists = floodFillSteps (neighbs conns) corners
+          fmap fst . maximumByMay (comparing snd) $ M.toList dists
     }
 
-data Ref a = Ref { r1 :: !a, r2 :: !a, r3 :: !a, rX :: !a}
+data Ref a = Ref {r1 :: !a, r2 :: !a, r3 :: !a, rX :: !a}
   deriving stock (Functor, Foldable, Traversable)
 
 day06b :: IntMap IntSet :~> Point
@@ -99,15 +99,17 @@ day06b =
               sideLength = round . sqrt @Double . fromIntegral $ IM.size conns
           corners <- cornersOf conns
           let pathTo x y = (x :) <$> bfs (neighbs conns) x (== y)
-              edges = M.fromListWith (<>) do
+              edges = IM.fromListWith (<>) do
                 c <- toList corners
                 d <- toList corners
                 path <- maybeToList $ pathTo c d
                 guard $ length path == sideLength
-                pure (c, M.singleton d path)
-          (topLeft, [(topRight, topEdge), (bottomLeft, _)]) : _ <- pure $ second M.toList <$> M.toList edges
-          bottomRight <- find (`notElem` [topLeft, topRight, bottomLeft]) (toList corners)
-          bottomEdge <- M.lookup bottomRight =<< M.lookup bottomLeft edges
+                pure (c, IM.singleton d path)
+          (topLeftAndBottomRight, edges') <- IM.minView edges
+          (_, bottomRightEdges) <-
+            IM.lookupMin $ edges' `IM.difference` topLeftAndBottomRight
+          V2 (_, topEdge) (bottomLeft, _) <- preview _ListV2 . IM.toList $ topLeftAndBottomRight
+          bottomEdge <- reverse <$> IM.lookup bottomLeft bottomRightEdges
           rows <- zipWithM pathTo topEdge bottomEdge
           let coords = IM.fromList do
                 (y, r) <- zip [0 ..] rows
@@ -122,7 +124,7 @@ day06b =
             rot <- toList allD8
             let rotted@Ref{r1 = onePos} = orientPoint rot <$> refCoords
                 shift = lightA - onePos
-                Ref{r2,r3,rX} = (+ shift) <$> rotted
+                Ref{r2, r3, rX} = (+ shift) <$> rotted
             guard $ r2 == lightB
             guard $ r3 == lightC
             pure rX
