@@ -1,5 +1,6 @@
 {-# OPTIONS_GHC -Wno-unused-imports #-}
 {-# OPTIONS_GHC -Wno-unused-top-binds #-}
+{-# LANGUAGE NamedFieldPuns #-}
 
 -- |
 -- Module      : AOC2026.Day06
@@ -84,6 +85,9 @@ day06a =
           listToMaybe . map fst . sortOn (Down . snd) $ M.toList dists
     }
 
+data Ref a = Ref { r1 :: !a, r2 :: !a, r3 :: !a, rX :: !a}
+  deriving stock (Functor, Foldable, Traversable)
+
 day06b :: IntMap IntSet :~> Point
 day06b =
   MkSol
@@ -102,26 +106,24 @@ day06b =
                 guard $ length path == sideLength
                 pure (c, M.singleton d path)
           (topLeft, [(topRight, topEdge), (bottomLeft, _)]) : _ <- pure $ second M.toList <$> M.toList edges
-          bottomRight : _ <- pure $ filter (`notElem` [topLeft, topRight, bottomLeft]) (toList corners)
+          bottomRight <- find (`notElem` [topLeft, topRight, bottomLeft]) (toList corners)
           bottomEdge <- M.lookup bottomRight =<< M.lookup bottomLeft edges
           rows <- zipWithM pathTo topEdge bottomEdge
-          let coords = M.fromList do
+          let coords = IM.fromList do
                 (y, r) <- zip [0 ..] rows
                 (x, c) <- zip [0 ..] r
-                pure (V2 x y, c)
+                pure (c, V2 x y)
               lightA, lightB, lightC :: Point
               lightA = V2 (dyno_ "lightAX" 47) (dyno_ "lightAY" 30)
               lightB = V2 (dyno_ "lightBX" 29) (dyno_ "lightBY" 59)
               lightC = V2 (dyno_ "lightCX" 56) (dyno_ "lightCY" 35)
+          refCoords <- traverse (`IM.lookup` coords) (Ref 1 2 3 (dyno_ "target" 2026))
           listToMaybe do
             rot <- toList allD8
-            let rotted = M.mapKeys (orientPoint rot) coords
-                pointPos = M.fromList . map swap $ M.toList rotted
-            onePos <- maybeToList $ M.lookup 1 pointPos
-            let shift = lightA - onePos
-                shifted' = M.mapKeys (+ shift) rotted
-                pointPos' = M.fromList . map swap $ M.toList shifted'
-            guard $ M.lookup 2 pointPos' == Just lightB
-            guard $ M.lookup 3 pointPos' == Just lightC
-            maybeToList $ M.lookup (dyno_ "target" 2026) pointPos'
+            let rotted@Ref{r1 = onePos} = orientPoint rot <$> refCoords
+                shift = lightA - onePos
+                Ref{r2,r3,rX} = (+ shift) <$> rotted
+            guard $ r2 == lightB
+            guard $ r3 == lightC
+            pure rX
     }
