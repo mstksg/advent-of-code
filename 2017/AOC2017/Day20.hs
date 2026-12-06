@@ -13,6 +13,7 @@ module AOC2017.Day20 (
 where
 
 import AOC.Common (scanlT)
+import AOC.Common.Point (Point3, V3 (..), mannNorm)
 import AOC.Solver (noFail, type (:~>) (..))
 import Data.Char (isDigit)
 import Data.Foldable (toList)
@@ -21,9 +22,7 @@ import Data.List.Split (splitOn)
 import qualified Data.Map as M
 import qualified Data.Set as S
 import qualified Data.Vector as V
-import qualified Linear as L
-
-type Point = L.V3 Int
+import Safe.Foldable (minimumMay)
 
 data Particle a = P
   { _pAcc :: !a
@@ -32,7 +31,7 @@ data Particle a = P
   }
   deriving stock (Functor, Foldable, Traversable, Show, Eq, Ord)
 
-type System = [Particle Point]
+type System = [Particle Point3]
 
 step :: Num a => Particle a -> Particle a
 step = scanlT (+) 0
@@ -40,16 +39,13 @@ step = scanlT (+) 0
 collide :: System -> System
 collide s0 = filter ((`S.notMember` collisions) . _pPos) s0
   where
-    collisions :: S.Set Point
+    collisions :: S.Set Point3
     collisions =
       M.keysSet
         . M.filter @Int (> 1)
         . M.fromListWith (+)
         . map ((,1) . _pPos)
         $ toList s0
-
-norm :: Point -> Int
-norm = sum . fmap abs
 
 day20a :: System :~> Int
 day20a =
@@ -60,7 +56,7 @@ day20a =
         noFail $
           V.minIndex
             . V.fromList
-            . (map . fmap) norm
+            . (map . fmap) mannNorm
     }
 
 day20b :: System :~> Int
@@ -74,17 +70,17 @@ day20b =
           . iterate (collide . map step)
     }
   where
-    stop = (> 1000) . minimum . map (norm . _pPos)
+    stop = all (> 1000) . minimumMay . map (mannNorm . _pPos)
 
 parse :: String -> System
 parse = map parseLine . lines
   where
-    parseLine :: String -> Particle Point
+    parseLine :: String -> Particle Point3
     parseLine (map (read . filter num) . splitOn "," -> [pX, pY, pZ, vX, vY, vZ, aX, aY, aZ]) =
       P
-        { _pAcc = L.V3 aX aY aZ
-        , _pVel = L.V3 vX vY vZ
-        , _pPos = L.V3 pX pY pZ
+        { _pAcc = V3 aX aY aZ
+        , _pVel = V3 vX vY vZ
+        , _pPos = V3 pX pY pZ
         }
     parseLine _ = error "No parse"
     num :: Char -> Bool

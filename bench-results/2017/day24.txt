@@ -1,19 +1,19 @@
 >> Day 24a
 benchmarking...
-time                 1.368 s    (1.348 s .. 1.385 s)
-                     1.000 R²   (1.000 R² .. 1.000 R²)
-mean                 1.322 s    (1.293 s .. 1.337 s)
-std dev              27.35 ms   (11.44 ms .. 34.86 ms)
+time                 1.308 s    (1.270 s .. 1.365 s)
+                     1.000 R²   (0.999 R² .. 1.000 R²)
+mean                 1.349 s    (1.329 s .. 1.382 s)
+std dev              31.47 ms   (4.417 ms .. 40.29 ms)
 variance introduced by outliers: 19% (moderately inflated)
 
 * parsing and formatting times excluded
 
 >> Day 24b
 benchmarking...
-time                 978.3 ms   (936.5 ms .. 1.005 s)
-                     1.000 R²   (0.999 R² .. 1.000 R²)
-mean                 979.1 ms   (968.3 ms .. 989.6 ms)
-std dev              11.64 ms   (7.071 ms .. 16.43 ms)
+time                 990.7 ms   (973.0 ms .. 1.005 s)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 981.0 ms   (970.8 ms .. 986.3 ms)
+std dev              7.567 ms   (2.232 ms .. 10.15 ms)
 variance introduced by outliers: 19% (moderately inflated)
 
 * parsing and formatting times excluded

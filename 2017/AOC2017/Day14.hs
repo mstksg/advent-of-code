@@ -12,12 +12,11 @@ module AOC2017.Day14 (
 )
 where
 
-import AOC.Common.Point (contiguousRegions)
+import AOC.Common.Point (V2 (..), contiguousRegions)
 import AOC.Solver (noFail, type (:~>) (..))
 import AOC.Util (strip)
 import AOC2017.Common.KnotHash (knothash)
 import qualified Data.Set as S
-import Linear (V2 (..))
 import Text.Printf (printf)
 
 mkGrid :: String -> [[Bool]]

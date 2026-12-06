@@ -16,6 +16,7 @@ import AOC.Solver (noFail, type (:~>) (..))
 import Data.Foldable (toList)
 import Data.List (scanl')
 import qualified Data.Map as M
+import Safe.Foldable (maximumMay)
 
 data Instr = Instr
   { _iRegister :: String
@@ -38,9 +39,8 @@ day08a =
     { sParse = noFail parse
     , sShow = show
     , sSolve =
-        noFail $
-          maximum
-            . foldl' step M.empty
+        maximumMay
+          . foldl' step M.empty
     }
 
 day08b :: [Instr] :~> Int
@@ -49,10 +49,9 @@ day08b =
     { sParse = noFail parse
     , sShow = show
     , sSolve =
-        noFail $
-          maximum
-            . foldMap toList
-            . scanl' step M.empty
+        maximumMay
+          . foldMap toList
+          . scanl' step M.empty
     }
 
 parseLine :: String -> Instr

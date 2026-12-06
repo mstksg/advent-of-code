@@ -12,12 +12,13 @@ module AOC2017.Day03 (
 )
 where
 
+import AOC.Common.Point (Point, V2 (..), fullNeighbs, mannNorm)
 import AOC.Solver (noFail, type (:~>) (..))
 import Control.Monad.Trans.State (State, evalState, state)
 import Data.List (find)
 import qualified Data.Map as M
 import Data.Maybe (mapMaybe)
-import Data.Semigroup (Sum (..), stimes)
+import Data.Semigroup (stimes)
 import Text.Read (readMaybe)
 
 -- | Monoid that composes functions, and aggregates logs that the functions
@@ -33,51 +34,41 @@ instance Semigroup (Trail a) where
 instance Monoid (Trail a) where
   mempty = Trail ([],)
 
--- | 'Sum' just so I can add two points together with '(<>)'
-type Pos = (Sum Int, Sum Int)
+move :: Point -> Trail Point
+move p = Trail $ \p0 -> ([p0 + p], p0 + p)
 
-move :: Pos -> Trail Pos
-move p = Trail $ \p0 -> ([p0 <> p], p0 <> p)
-
-spiral :: Trail Pos
+spiral :: Trail Point
 spiral =
-  move (0, 0)
+  move 0
     <> foldMap loop [1 ..]
   where
-    loop :: Int -> Trail Pos
+    loop :: Int -> Trail Point
     loop n =
-      stimes (2 * n - 1) (move (1, 0))
-        <> stimes (2 * n - 1) (move (0, 1))
-        <> stimes (2 * n) (move (-1, 0))
-        <> stimes (2 * n) (move (0, -1))
+      stimes (2 * n - 1) (move (V2 1 0))
+        <> stimes (2 * n - 1) (move (V2 0 1))
+        <> stimes (2 * n) (move (V2 (-1) 0))
+        <> stimes (2 * n) (move (V2 0 (-1)))
 
-ulam :: [Pos]
-ulam = fst $ runTrail spiral (0, 0)
+ulam :: [Point]
+ulam = fst $ runTrail spiral 0
 
 day03a :: Int :~> Int
 day03a =
   MkSol
     { sParse = readMaybe
     , sShow = show
-    , sSolve = \i -> noFail norm $ ulam !! (i - 1)
+    , sSolve = \i -> noFail mannNorm $ ulam !! (i - 1)
     }
-  where
-    norm (Sum x, Sum y) = abs x + abs y
 
-updateMap :: Pos -> State (M.Map Pos Int) Int
+updateMap :: Point -> State (M.Map Point Int) Int
 updateMap p = state $ \m0 ->
-  let newPos =
-        sum . mapMaybe (`M.lookup` m0) $
-          [ p <> (Sum x, Sum y)
-          | x <- [-1 .. 1]
-          , y <- [-1 .. 1]
-          , x /= 0 || y /= 0
-          ]
-   in (newPos, M.insertWith (const id) p newPos m0)
+  let newPoint =
+        sum . mapMaybe (`M.lookup` m0) $ fullNeighbs p
+   in (newPoint, M.insertWith (const id) p newPoint m0)
 
 cellNums :: [Int]
 cellNums =
-  flip evalState (M.singleton (0, 0) 1) $
+  flip evalState (M.singleton 0 1) $
     traverse updateMap ulam
 
 day03b :: Int :~> Int

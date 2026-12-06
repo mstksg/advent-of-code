@@ -14,6 +14,8 @@ where
 
 import AOC.Solver (noFail, type (:~>) (..))
 import Data.Char (isAlpha)
+import qualified Data.Foldable1 as F1
+import qualified Data.List.NonEmpty as NE
 import Data.List.Split (splitOn)
 import Data.Maybe (fromJust)
 import Math.Geometry.Grid (distance, neighbour)
@@ -53,7 +55,7 @@ day11b =
     , sShow = show
     , sSolve =
         noFail $
-          maximum
-            . map (distance UnboundedHexGrid (0, 0))
-            . scanl step (0, 0)
+          F1.maximum
+            . fmap (distance UnboundedHexGrid (0, 0))
+            . NE.scanl step (0, 0)
     }

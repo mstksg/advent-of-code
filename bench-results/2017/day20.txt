@@ -1,15 +1,14 @@
 >> Day 20a
 benchmarking...
-time                 13.21 ms   (13.02 ms .. 13.43 ms)
-                     0.995 R²   (0.987 R² .. 1.000 R²)
-mean                 13.22 ms   (13.07 ms .. 13.81 ms)
-std dev              623.4 μs   (251.2 μs .. 1.128 ms)
-variance introduced by outliers: 18% (moderately inflated)
+time                 13.35 ms   (13.00 ms .. 13.73 ms)
+                     0.997 R²   (0.995 R² .. 0.999 R²)
+mean                 13.13 ms   (13.02 ms .. 13.30 ms)
+std dev              332.0 μs   (246.7 μs .. 438.6 μs)
 
 >> Day 20b
 benchmarking...
-time                 23.50 ms   (23.37 ms .. 23.62 ms)
-                     1.000 R²   (1.000 R² .. 1.000 R²)
-mean                 23.40 ms   (23.31 ms .. 23.47 ms)
-std dev              187.8 μs   (151.5 μs .. 249.2 μs)
+time                 23.47 ms   (22.97 ms .. 24.40 ms)
+                     0.996 R²   (0.991 R² .. 1.000 R²)
+mean                 23.43 ms   (23.27 ms .. 23.81 ms)
+std dev              543.4 μs   (245.6 μs .. 917.3 μs)
 

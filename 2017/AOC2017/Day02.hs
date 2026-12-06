@@ -13,21 +13,25 @@ module AOC2017.Day02 (
 where
 
 import AOC.Solver (noFail, type (:~>) (..))
-import Data.List (sort, tails)
+import Control.Monad ((<=<))
+import qualified Data.Foldable1 as F1
+import Data.List (tails)
+import Data.List.NonEmpty (NonEmpty)
+import qualified Data.List.NonEmpty as NE
 import Data.Maybe (listToMaybe)
 import Text.Read (readMaybe)
 
-day02a :: [[Int]] :~> Int
+day02a :: [NonEmpty Int] :~> Int
 day02a =
   MkSol
-    { sParse = traverse (traverse readMaybe . words) . lines
+    { sParse = traverse (NE.nonEmpty <=< traverse readMaybe . words) . lines
     , sShow = show
     , sSolve = noFail $ sum . map check
     }
   where
-    check xs = maximum xs - minimum xs
+    check xs = F1.maximum xs - F1.minimum xs
 
-day02b :: [[Int]] :~> Int
+day02b :: [NonEmpty Int] :~> Int
 day02b =
   MkSol
     { sParse = sParse day02a
@@ -37,6 +41,6 @@ day02b =
   where
     -- a bit of prolog never hurt anyone?
     check xs = listToMaybe $ do
-      y : ys <- tails (sort xs)
+      y : ys <- tails (NE.toList (NE.sort xs))
       (d, 0) <- (`divMod` y) <$> ys
       return d

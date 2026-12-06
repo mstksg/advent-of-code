@@ -19,6 +19,7 @@ import Data.Bifunctor (first)
 import Data.List.Split (splitOn)
 import Data.Ord (Down (..))
 import Data.Tuple (swap)
+import Safe.Foldable (maximumMay)
 
 type Comp = (Int, Int)
 
@@ -48,9 +49,8 @@ day24a =
     { sParse = noFail parse
     , sShow = show
     , sSolve =
-        noFail $
-          maximum
-            . evalStateT (bridge 0)
+        maximumMay
+          . evalStateT (bridge 0)
     }
 
 day24b :: [Comp] :~> Int
@@ -59,11 +59,10 @@ day24b =
     { sParse = noFail parse
     , sShow = show
     , sSolve =
-        noFail $
-          snd
-            . maximum
-            . map (first (Down . length) . swap) -- sort by lowest leftovers
-            . runStateT (bridge 0) -- runState gives leftover components
+        fmap snd
+          . maximumMay
+          . map (first (Down . length) . swap) -- sort by lowest leftovers
+          . runStateT (bridge 0) -- runState gives leftover components
     }
 
 parse :: String -> [Comp]

@@ -1,15 +1,16 @@
 >> Day 11a
 benchmarking...
-time                 3.785 ms   (3.729 ms .. 3.874 ms)
-                     0.996 R²   (0.993 R² .. 0.999 R²)
-mean                 3.777 ms   (3.750 ms .. 3.837 ms)
-std dev              123.2 μs   (83.64 μs .. 171.3 μs)
-variance introduced by outliers: 16% (moderately inflated)
+time                 3.736 ms   (3.654 ms .. 3.841 ms)
+                     0.993 R²   (0.986 R² .. 0.997 R²)
+mean                 3.860 ms   (3.808 ms .. 3.957 ms)
+std dev              225.3 μs   (181.8 μs .. 281.0 μs)
+variance introduced by outliers: 38% (moderately inflated)
 
 >> Day 11b
 benchmarking...
-time                 3.399 ms   (3.359 ms .. 3.443 ms)
-                     0.999 R²   (0.998 R² .. 1.000 R²)
-mean                 3.391 ms   (3.376 ms .. 3.407 ms)
-std dev              50.43 μs   (36.73 μs .. 69.24 μs)
+time                 3.480 ms   (3.444 ms .. 3.540 ms)
+                     0.997 R²   (0.992 R² .. 1.000 R²)
+mean                 3.470 ms   (3.453 ms .. 3.542 ms)
+std dev              94.81 μs   (34.11 μs .. 201.4 μs)
+variance introduced by outliers: 12% (moderately inflated)
 
