@@ -1,0 +1,10 @@
+>> Day 07a
+[INPUT ERROR]
+Input file not found at data/2026/07.txt
+Challenge not yet released!
+Please wait 00d 10:57:43
+>> Day 07b
+[INPUT ERROR]
+Input file not found at data/2026/07.txt
+Challenge not yet released!
+Please wait 00d 10:57:43

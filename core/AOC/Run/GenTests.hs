@@ -29,6 +29,8 @@ import Control.Monad (when)
 import Control.Monad.Except
 import Control.Monad.IO.Class
 import Data.Aeson (FromJSON, eitherDecode)
+import Data.Function (on)
+import qualified Data.List as L
 import qualified Data.Map as M
 import Data.Text (Text)
 import qualified Data.Text as T
@@ -58,6 +60,12 @@ instructions =
     , "puzzle input whose final answer is stated explicitly in the text."
     , "Copy each input verbatim, preserving newlines exactly. Copy each answer"
     , "verbatim. Only include answers stated in the text; never compute one."
+    , "If the text states intermediate values on the way to an answer (for"
+    , "example, \"the largest are A, B and C; multiplying them gives D\"), the"
+    , "answer is the final value (D). An answer may also be stated in words"
+    , "(for example, \"these each contain one square\" gives 1 for each)."
+    , "A sub-example with its own stated answer is still a separate example,"
+    , "even if its answer is later combined into the full example's answer."
     , "Include both the full example and any individual sub-examples whose"
     , "answers are stated."
     , ""
@@ -126,7 +134,9 @@ genTests model force sess yr spec = do
   tests0 <- extractTests model prompt
   -- drop examples the model copied from part 1's tests
   let leaked (i, TM a _) = any (\(i', TM a' _) -> i == i' && a == a') testsA
-      tests = filter (not . leaked) tests0
+      -- one input can't have two answers: keep the last one stated
+      lastPerInput = reverse . L.nubBy ((==) `on` fst) . reverse
+      tests = lastPerInput $ filter (not . leaked) tests0
   when (null tests) $ throwError ["No stated examples found in prompt"]
   let out = printTests tests <> "\n"
   liftIO $ T.putStr out
