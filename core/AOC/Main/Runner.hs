@@ -36,7 +36,7 @@ data Mode
   | MView MainViewOpts
   | MSubmit MainSubmitOpts
   | MCheck MainCheckOpts
-  | MGenTests ChallengeSpec String Bool
+  | MGenTests ChallengeSpec (Maybe String) Bool
   | MList
 
 data Opts = O
@@ -64,7 +64,10 @@ mainFor cb@CB{..} = do
     MView mvo -> void $ mainView cb cfg mvo
     MSubmit mso -> void $ mainSubmit cb cfg mso
     MCheck mco -> void $ mainCheck cb cfg mco
-    MGenTests spec model overwrite -> do
+    MGenTests spec mmodel overwrite -> do
+      model <-
+        maybeToEither ["No --model given and no test-model in config"] $
+          mmodel <|> _cfgTestModel cfg
       written <- genTests (T.pack model) overwrite (_cfgSession cfg) _cbYear spec
       forM_ written $ liftIO . printf "Wrote %s\n"
     MList -> liftIO . putStrLn $ concat ["[", availableDays, "]"]
@@ -220,13 +223,11 @@ parseOpts inputCache = do
     parseGenTests = do
       spec <- parseChallengeSpec
       model <-
-        strOption . mconcat $
+        optional . strOption . mconcat $
           [ long "model"
           , short 'm'
           , metavar "MODEL"
-          , value (T.unpack defaultTestModel)
-          , showDefault
-          , help "ollama model to use"
+          , help "ollama model to use (default: test-model from config)"
           ]
       overwrite <-
         switch . mconcat $

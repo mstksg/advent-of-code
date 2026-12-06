@@ -30,7 +30,6 @@ module AOC.Run.Interactive (
   genTestData,
   genTestDataForce,
   genTestDataWith,
-  defaultTestModel,
 
   -- ** No Answers
   execSolution_,
@@ -73,6 +72,7 @@ import Data.Char
 import qualified Data.Map as M
 import Data.Maybe
 import Data.Text (Text)
+import qualified Data.Text as T
 import qualified Language.Haskell.TH as TH
 
 data RunInteractive = RI
@@ -196,11 +196,11 @@ execSolutionWith_ ri = void . execSolutionWith ri
 -- ollama model (see "AOC.Run.GenTests").  If test data already exists, it
 -- is left alone and a warning says whether the generated data matches.
 genTestData :: RunInteractive -> IO (Maybe FilePath)
-genTestData = genTestDataWith defaultTestModel False
+genTestData = genTestDataConfig False
 
 -- | 'genTestData', overwriting existing test data
 genTestDataForce :: RunInteractive -> IO (Maybe FilePath)
-genTestDataForce = genTestDataWith defaultTestModel True
+genTestDataForce = genTestDataConfig True
 
 -- | Result-suppressing version of 'genTestDataForce'.
 genTestDataForce_ :: RunInteractive -> IO ()
@@ -212,6 +212,12 @@ genTestDataWith :: Text -> Bool -> RunInteractive -> IO (Maybe FilePath)
 genTestDataWith model overwrite RI{..} = eitherIO do
   sess <- liftIO $ session defConfPath
   genTests model overwrite sess _riYear _riSpec
+
+-- | 'genTestDataWith' using the @test-model@ from the configuration file
+genTestDataConfig :: Bool -> RunInteractive -> IO (Maybe FilePath)
+genTestDataConfig overwrite ri = do
+  model <- eitherIO $ maybeToEither ["No test-model in " <> defConfPath] =<< liftIO (testModel defConfPath)
+  genTestDataWith (T.pack model) overwrite ri
 
 -- | Result-suppressing version of 'genTestDataWith'.
 genTestDataWith_ :: Text -> Bool -> RunInteractive -> IO ()

@@ -17,6 +17,7 @@ module AOC.Run.Config (
   configFile,
   defConfPath,
   session,
+  testModel,
 )
 where
 
@@ -34,6 +35,8 @@ import Text.Printf
 data Config = Cfg
   { _cfgSession :: Maybe String
   -- ^ Default: 'Nothing'
+  , _cfgTestModel :: Maybe String
+  -- ^ Default: 'Nothing'
   }
   deriving stock (Generic)
 
@@ -42,6 +45,7 @@ instance Default Config where
   def =
     Cfg
       { _cfgSession = Nothing
+      , _cfgTestModel = Nothing
       }
 
 -- | Default math to find a configuration file.
@@ -69,6 +73,11 @@ configFile fp = do
 -- | Load a session token from the configuration file at a given filepath.
 session :: FilePath -> IO (Maybe String)
 session = fmap _cfgSession . configFile
+
+-- | Load the ollama model for generating test data from the configuration
+-- file at a given filepath.
+testModel :: FilePath -> IO (Maybe String)
+testModel = fmap _cfgTestModel . configFile
 
 configJSON :: A.Options
 configJSON =

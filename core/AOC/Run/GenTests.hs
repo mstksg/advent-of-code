@@ -16,15 +16,15 @@
 -- Generate test data from a prompt's worked examples, using a local ollama
 -- model.  Only transcribes answers stated in the prompt.
 module AOC.Run.GenTests (
-  defaultTestModel,
   extractTests,
   genTests,
 )
 where
 
-import AOC.Discover (ChallengeSpec)
+import AOC.Discover (ChallengeSpec (..))
 import AOC.Run (withColor)
 import AOC.Run.Load
+import Advent (Part (..))
 import Control.Monad (when)
 import Control.Monad.Except
 import Control.Monad.IO.Class
@@ -51,9 +51,6 @@ newtype Examples = Examples {examples :: [Example]}
   deriving stock (Generic, Show)
   deriving anyclass (FromJSON, ToSchema)
 
-defaultTestModel :: Text
-defaultTestModel = "qwen3-coder:30b"
-
 instructions :: Text
 instructions =
   T.unlines
@@ -63,6 +60,12 @@ instructions =
     , "verbatim. Only include answers stated in the text; never compute one."
     , "Include both the full example and any individual sub-examples whose"
     , "answers are stated."
+    , ""
+    , "The text may begin with CONTEXT from an earlier part (its example"
+    , "inputs, or its description), followed by the part marked EXTRACT. Only"
+    , "extract examples whose answers are stated in the EXTRACT part. Such an"
+    , "example may reuse an input from the CONTEXT; copy that input verbatim."
+    , "Never use prose as an input."
     , ""
     , "---"
     ]
@@ -108,8 +111,22 @@ genTests ::
 genTests model force sess yr spec = do
   let CP{..} = challengePaths yr spec
   CD{..} <- liftIO $ challengeData sess yr spec
-  prompt <- liftEither _cdPrompt
-  tests <- extractTests model prompt
+  promptB <- liftEither _cdPrompt
+  -- part 2 prompts don't include part 1's examples: use part 1's test
+  -- inputs if there are any, otherwise its prompt
+  (prompt, testsA) <- case _csPart spec of
+    Part1 -> pure (promptB, [])
+    Part2 -> do
+      CD{_cdPrompt = promptA, _cdTests = testsA} <-
+        liftIO $ challengeData sess yr spec{_csPart = Part1}
+      context <- case testsA of
+        [] -> liftEither promptA
+        _ -> pure . T.intercalate "\n\n" $ [T.pack ("```\n" <> i <> "\n```") | (i, _) <- testsA]
+      pure ("CONTEXT:\n\n" <> context <> "\n\nEXTRACT:\n\n" <> promptB, testsA)
+  tests0 <- extractTests model prompt
+  -- drop examples the model copied from part 1's tests
+  let leaked (i, TM a _) = any (\(i', TM a' _) -> i == i' && a == a') testsA
+      tests = filter (not . leaked) tests0
   when (null tests) $ throwError ["No stated examples found in prompt"]
   let out = printTests tests <> "\n"
   liftIO $ T.putStr out

@@ -104,7 +104,7 @@ day06b =
           (topLeft, [(topRight, topEdge), (bottomLeft, _)]) : _ <- pure $ second M.toList <$> M.toList edges
           bottomRight : _ <- pure $ filter (`notElem` [topLeft, topRight, bottomLeft]) (toList corners)
           bottomEdge <- M.lookup bottomRight =<< M.lookup bottomLeft edges
-          rows <- sequence $ zipWith pathTo topEdge bottomEdge
+          rows <- zipWithM pathTo topEdge bottomEdge
           let coords = M.fromList do
                 (y, r) <- zip [0 ..] rows
                 (x, c) <- zip [0 ..] r
