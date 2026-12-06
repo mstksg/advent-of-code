@@ -1,0 +1,16 @@
+>> Day 05a
+benchmarking...
+time                 1.148 s    (1.128 s .. 1.165 s)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 1.141 s    (1.135 s .. 1.145 s)
+std dev              5.736 ms   (473.6 μs .. 7.125 ms)
+variance introduced by outliers: 19% (moderately inflated)
+
+>> Day 05b
+benchmarking...
+time                 2.783 s    (2.694 s .. 2.855 s)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 2.775 s    (2.760 s .. 2.793 s)
+std dev              17.54 ms   (12.53 ms .. 20.50 ms)
+variance introduced by outliers: 19% (moderately inflated)
+

@@ -1,0 +1,19 @@
+>> Day 17a
+benchmarking...
+time                 6.929 ms   (6.843 ms .. 6.994 ms)
+                     0.999 R²   (0.999 R² .. 1.000 R²)
+mean                 6.854 ms   (6.806 ms .. 6.909 ms)
+std dev              133.4 μs   (101.1 μs .. 177.4 μs)
+
+* parsing and formatting times excluded
+
+>> Day 17b
+benchmarking...
+time                 1.016 s    (981.4 ms .. 1.041 s)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 1.019 s    (1.015 s .. 1.026 s)
+std dev              6.700 ms   (2.171 ms .. 9.073 ms)
+variance introduced by outliers: 19% (moderately inflated)
+
+* parsing and formatting times excluded
+

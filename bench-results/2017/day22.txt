@@ -1,0 +1,16 @@
+>> Day 22a
+benchmarking...
+time                 2.791 ms   (2.762 ms .. 2.818 ms)
+                     0.998 R²   (0.996 R² .. 1.000 R²)
+mean                 2.863 ms   (2.818 ms .. 3.002 ms)
+std dev              210.4 μs   (111.3 μs .. 353.8 μs)
+variance introduced by outliers: 51% (severely inflated)
+
+>> Day 22b
+benchmarking...
+time                 3.597 s    (3.567 s .. 3.614 s)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 3.589 s    (3.575 s .. 3.595 s)
+std dev              9.744 ms   (3.870 ms .. 13.42 ms)
+variance introduced by outliers: 19% (moderately inflated)
+

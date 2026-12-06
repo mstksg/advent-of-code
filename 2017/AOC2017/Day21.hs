@@ -1,12 +1,23 @@
-{-# LANGUAGE RankNTypes #-}
+-- |
+-- Module      : AOC2017.Day21
+-- License     : BSD3
+--
+-- Stability   : experimental
+-- Portability : non-portable
+--
+-- Day 21.  See "AOC.Solver" for the types used in this module!
+module AOC2017.Day21 (
+  day21a,
+  day21b,
+)
+where
 
-module AOC2017.Day21 (day21a, day21b) where
-
-import           AOC2017.Types   (Challenge)
-import           AOC2017.Util    ((!!!), strip)
-import           Data.List       (transpose)
-import           Data.List.Split (chunksOf, splitOn)
-import qualified Data.Map        as M
+import AOC.Common ((!!!))
+import AOC.Solver (noFail, type (:~>) (..))
+import AOC.Util (strip)
+import Data.List (transpose)
+import Data.List.Split (chunksOf, splitOn)
+import qualified Data.Map as M
 
 type Grid = [[Bool]]
 
@@ -14,9 +25,10 @@ type Rules = M.Map Grid Grid
 
 -- | Split a grid into a grid of subgrids
 splitGrid :: Int -> Grid -> [[Grid]]
-splitGrid n = transpose
-            . map (map transpose . chunksOf n . transpose)
-            . chunksOf n
+splitGrid n =
+  transpose
+    . map (map transpose . chunksOf n . transpose)
+    . chunksOf n
 
 -- | Join a grid of subgrids into a grid
 joinGrid :: [[Grid]] -> Grid
@@ -25,21 +37,33 @@ joinGrid = transpose . concatMap (transpose . concat)
 step :: Rules -> Grid -> Grid
 step r g = joinGrid . (map . map) (r M.!) . splitGrid n $ g
   where
-    n | length g `mod` 2 == 0 = 2
+    n
+      | length g `mod` 2 == 0 = 2
       | length g `mod` 3 == 0 = 3
-      | otherwise             = error "hello there"
+      | otherwise = error "hello there"
 
 day21 :: Int -> Rules -> Int
-day21 n r = length . filter id . concat
-          $ iterate (step r) grid0 !!! n
+day21 n r =
+  length . filter id . concat $
+    iterate (step r) grid0 !!! n
   where
-    grid0 = map (== '#') <$> [".#.","..#","###"]
+    grid0 = map (== '#') <$> [".#.", "..#", "###"]
 
-day21a :: Challenge
-day21a = show . day21 5 . parse
+day21a :: Rules :~> Int
+day21a =
+  MkSol
+    { sParse = noFail parse
+    , sShow = show
+    , sSolve = noFail $ day21 5
+    }
 
-day21b :: Challenge
-day21b = show . day21 18 . parse
+day21b :: Rules :~> Int
+day21b =
+  MkSol
+    { sParse = noFail parse
+    , sShow = show
+    , sSolve = noFail $ day21 18
+    }
 
 -- | All 8 symmetries (elements of D8)
 --
@@ -48,8 +72,8 @@ day21b = show . day21 18 . parse
 -- Thanks to https://en.wikipedia.org/wiki/Dihedral_group_of_order_8
 symmetries :: Grid -> [Grid]
 symmetries g = do
-    r <- take 4 (iterate rot90 g)   -- from the four rotations
-    [r, mirror r]                   -- ... include the rotation plus its flip
+  r <- take 4 (iterate rot90 g) -- from the four rotations
+  [r, mirror r] -- ... include the rotation plus its flip
   where
     -- rotate 90 degrees
     rot90 = map reverse . transpose
@@ -60,10 +84,9 @@ parse :: String -> Rules
 parse = M.unions . map (M.fromList . parseLine) . lines
   where
     parseLine :: String -> [(Grid, Grid)]
-    parseLine (map(splitOn "/".strip).splitOn"=>"->[xs,ys]) =
-          [ (g, gridOut) | g <- symmetries gridIn ]
+    parseLine (map (splitOn "/" . strip) . splitOn "=>" -> [xs, ys]) =
+      [(g, gridOut) | g <- symmetries gridIn]
       where
-        gridIn  = fmap (== '#') <$> xs
+        gridIn = fmap (== '#') <$> xs
         gridOut = fmap (== '#') <$> ys
     parseLine _ = error "No parse"
-

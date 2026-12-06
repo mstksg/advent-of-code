@@ -1,25 +1,40 @@
-module AOC2017.Day12 (day12a, day12b) where
+-- |
+-- Module      : AOC2017.Day12
+-- License     : BSD3
+--
+-- Stability   : experimental
+-- Portability : non-portable
+--
+-- Day 12.  See "AOC.Solver" for the types used in this module!
+module AOC2017.Day12 (
+  day12a,
+  day12b,
+)
+where
 
-import           AOC2017.Types          (Challenge)
-import           AOC2017.Util.Disjoints (Disjoints(..), disjoint)
-import           Data.Char              (isDigit)
-import           Data.List              (find)
-import           Data.Maybe             (fromJust)
-import qualified Data.IntSet            as IS
-import qualified Data.Set               as S
+import AOC.Common (floodFill)
+import AOC.Solver (noFail, type (:~>) (..))
+import Data.Char (isDigit)
+import Data.Graph (stronglyConnComp)
+import qualified Data.Map as M
+import qualified Data.Set as S
 
-parseLine :: String -> IS.IntSet
-parseLine (words->n:_:ns) = IS.fromList $ read n
-                                        : map (read . filter isDigit) ns
-parseLine _               = error "No parse"
+parseLine :: String -> (Int, [Int])
+parseLine (words -> n : _ : ns) = (read n, map (read . filter isDigit) ns)
+parseLine _ = error "No parse"
 
-build :: String -> Disjoints
-build = foldMap (disjoint . parseLine) . lines
+day12a :: M.Map Int [Int] :~> Int
+day12a =
+  MkSol
+    { sParse = noFail $ M.fromList . map parseLine . lines
+    , sShow = show
+    , sSolve = \m -> noFail S.size $ floodFill (S.fromList . (m M.!)) (S.singleton 0)
+    }
 
-day12a :: Challenge
-day12a = show . IS.size . fromJust . find (0 `IS.member`)
-       . getD . build
-
-day12b :: Challenge
-day12b = show . S.size
-       . getD . build
+day12b :: M.Map Int [Int] :~> Int
+day12b =
+  MkSol
+    { sParse = sParse day12a
+    , sShow = show
+    , sSolve = \m -> noFail length $ stronglyConnComp [(n, n, ns) | (n, ns) <- M.toList m]
+    }

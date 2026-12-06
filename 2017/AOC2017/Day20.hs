@@ -1,25 +1,36 @@
--- module AOC2017.Day20 (day20a, day20b) where
-module AOC2017.Day20 where
+-- |
+-- Module      : AOC2017.Day20
+-- License     : BSD3
+--
+-- Stability   : experimental
+-- Portability : non-portable
+--
+-- Day 20.  See "AOC.Solver" for the types used in this module!
+module AOC2017.Day20 (
+  day20a,
+  day20b,
+)
+where
 
-import           AOC2017.Types   (Challenge)
-import           AOC2017.Util    (scanlT)
-import           Data.Char       (isDigit)
-import           Data.Foldable   (toList)
-import           Data.List       (find)
-import           Data.List.Split (splitOn)
-import           Data.Maybe      (fromJust)
-import qualified Data.Map        as M
-import qualified Data.Set        as S
-import qualified Data.Vector     as V
-import qualified Linear          as L
+import AOC.Common (scanlT)
+import AOC.Solver (noFail, type (:~>) (..))
+import Data.Char (isDigit)
+import Data.Foldable (toList)
+import Data.List (find)
+import Data.List.Split (splitOn)
+import qualified Data.Map as M
+import qualified Data.Set as S
+import qualified Data.Vector as V
+import qualified Linear as L
 
 type Point = L.V3 Int
 
-data Particle a = P { _pAcc :: !a
-                    , _pVel :: !a
-                    , _pPos :: !a
-                    }
-  deriving (Functor, Foldable, Traversable, Show, Eq, Ord)
+data Particle a = P
+  { _pAcc :: !a
+  , _pVel :: !a
+  , _pPos :: !a
+  }
+  deriving stock (Functor, Foldable, Traversable, Show, Eq, Ord)
 
 type System = [Particle Point]
 
@@ -30,23 +41,38 @@ collide :: System -> System
 collide s0 = filter ((`S.notMember` collisions) . _pPos) s0
   where
     collisions :: S.Set Point
-    collisions = M.keysSet . M.filter @Int (> 1)
-               . M.fromListWith (+)
-               . map ((,1) . _pPos)
-               $ toList s0
+    collisions =
+      M.keysSet
+        . M.filter @Int (> 1)
+        . M.fromListWith (+)
+        . map ((,1) . _pPos)
+        $ toList s0
 
 norm :: Point -> Int
 norm = sum . fmap abs
 
-day20a :: Challenge
-day20a = show . V.minIndex . V.fromList
-       . (map . fmap) norm
-       . parse
+day20a :: System :~> Int
+day20a =
+  MkSol
+    { sParse = noFail parse
+    , sShow = show
+    , sSolve =
+        noFail $
+          V.minIndex
+            . V.fromList
+            . (map . fmap) norm
+    }
 
-day20b :: Challenge
-day20b = show . length . fromJust . find stop
-       . iterate (collide . map step)
-       . parse
+day20b :: System :~> Int
+day20b =
+  MkSol
+    { sParse = noFail parse
+    , sShow = show
+    , sSolve =
+        fmap length
+          . find stop
+          . iterate (collide . map step)
+    }
   where
     stop = (> 1000) . minimum . map (norm . _pPos)
 
@@ -54,11 +80,12 @@ parse :: String -> System
 parse = map parseLine . lines
   where
     parseLine :: String -> Particle Point
-    parseLine (map(read.filter num).splitOn","->[pX,pY,pZ,vX,vY,vZ,aX,aY,aZ])
-                = P { _pAcc = L.V3 aX aY aZ
-                    , _pVel = L.V3 vX vY vZ
-                    , _pPos = L.V3 pX pY pZ
-                    }
+    parseLine (map (read . filter num) . splitOn "," -> [pX, pY, pZ, vX, vY, vZ, aX, aY, aZ]) =
+      P
+        { _pAcc = L.V3 aX aY aZ
+        , _pVel = L.V3 vX vY vZ
+        , _pPos = L.V3 pX pY pZ
+        }
     parseLine _ = error "No parse"
     num :: Char -> Bool
     num c = isDigit c || c == '-'

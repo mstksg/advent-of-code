@@ -1,0 +1,8 @@
+>> Day 25a
+benchmarking...
+time                 1.055 s    (1.036 s .. 1.065 s)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 1.078 s    (1.068 s .. 1.089 s)
+std dev              12.40 ms   (5.422 ms .. 17.09 ms)
+variance introduced by outliers: 19% (moderately inflated)
+

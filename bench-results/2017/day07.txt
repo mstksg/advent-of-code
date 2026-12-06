@@ -1,0 +1,20 @@
+>> Day 07a
+benchmarking...
+time                 21.97 ns   (21.77 ns .. 22.40 ns)
+                     0.998 R²   (0.994 R² .. 1.000 R²)
+mean                 22.12 ns   (21.91 ns .. 22.92 ns)
+std dev              1.080 ns   (456.1 ps .. 2.027 ns)
+variance introduced by outliers: 72% (severely inflated)
+
+* parsing and formatting times excluded
+
+>> Day 07b
+benchmarking...
+time                 40.54 μs   (40.41 μs .. 40.69 μs)
+                     1.000 R²   (0.999 R² .. 1.000 R²)
+mean                 40.90 μs   (40.62 μs .. 41.81 μs)
+std dev              1.563 μs   (435.4 ns .. 3.212 μs)
+variance introduced by outliers: 42% (moderately inflated)
+
+* parsing and formatting times excluded
+

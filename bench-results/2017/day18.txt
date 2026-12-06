@@ -1,0 +1,16 @@
+>> Day 18a
+benchmarking...
+time                 5.350 ms   (5.241 ms .. 5.515 ms)
+                     0.991 R²   (0.978 R² .. 0.998 R²)
+mean                 5.166 ms   (5.061 ms .. 5.286 ms)
+std dev              331.4 μs   (213.3 μs .. 538.5 μs)
+variance introduced by outliers: 38% (moderately inflated)
+
+>> Day 18b
+benchmarking...
+time                 131.4 ms   (129.6 ms .. 132.7 ms)
+                     1.000 R²   (0.999 R² .. 1.000 R²)
+mean                 133.1 ms   (132.2 ms .. 134.0 ms)
+std dev              1.259 ms   (799.7 μs .. 1.698 ms)
+variance introduced by outliers: 11% (moderately inflated)
+

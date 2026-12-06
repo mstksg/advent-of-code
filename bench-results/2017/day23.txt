@@ -1,0 +1,15 @@
+>> Day 23a
+benchmarking...
+time                 173.9 ms   (170.3 ms .. 176.5 ms)
+                     1.000 R²   (0.999 R² .. 1.000 R²)
+mean                 170.9 ms   (169.3 ms .. 172.2 ms)
+std dev              2.285 ms   (1.599 ms .. 3.091 ms)
+variance introduced by outliers: 12% (moderately inflated)
+
+>> Day 23b
+benchmarking...
+time                 8.928 ms   (8.810 ms .. 9.136 ms)
+                     0.999 R²   (0.997 R² .. 1.000 R²)
+mean                 8.763 ms   (8.691 ms .. 8.836 ms)
+std dev              192.9 μs   (122.0 μs .. 313.2 μs)
+

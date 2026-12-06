@@ -1,0 +1,15 @@
+>> Day 11a
+benchmarking...
+time                 3.785 ms   (3.729 ms .. 3.874 ms)
+                     0.996 R²   (0.993 R² .. 0.999 R²)
+mean                 3.777 ms   (3.750 ms .. 3.837 ms)
+std dev              123.2 μs   (83.64 μs .. 171.3 μs)
+variance introduced by outliers: 16% (moderately inflated)
+
+>> Day 11b
+benchmarking...
+time                 3.399 ms   (3.359 ms .. 3.443 ms)
+                     0.999 R²   (0.998 R² .. 1.000 R²)
+mean                 3.391 ms   (3.376 ms .. 3.407 ms)
+std dev              50.43 μs   (36.73 μs .. 69.24 μs)
+

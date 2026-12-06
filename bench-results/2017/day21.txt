@@ -1,0 +1,20 @@
+>> Day 21a
+benchmarking...
+time                 56.76 μs   (56.32 μs .. 57.39 μs)
+                     0.999 R²   (0.999 R² .. 1.000 R²)
+mean                 57.10 μs   (56.40 μs .. 59.55 μs)
+std dev              4.103 μs   (563.9 ns .. 8.648 μs)
+variance introduced by outliers: 71% (severely inflated)
+
+* parsing and formatting times excluded
+
+>> Day 21b
+benchmarking...
+time                 1.652 s    (1.638 s .. 1.679 s)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 1.639 s    (1.635 s .. 1.648 s)
+std dev              6.684 ms   (1.262 ms .. 8.760 ms)
+variance introduced by outliers: 19% (moderately inflated)
+
+* parsing and formatting times excluded
+

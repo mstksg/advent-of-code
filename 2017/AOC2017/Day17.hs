@@ -1,23 +1,46 @@
-module AOC2017.Day17 (day17a, day17b) where
+-- |
+-- Module      : AOC2017.Day17
+-- License     : BSD3
+--
+-- Stability   : experimental
+-- Portability : non-portable
+--
+-- Day 17.  See "AOC.Solver" for the types used in this module!
+module AOC2017.Day17 (
+  day17a,
+  day17b,
+)
+where
 
-import           AOC2017.Types     (Challenge)
-import           AOC2017.Util.Tape (Tape(..), moveC)
-import           Data.List         (elemIndices, foldl')
+import AOC.Solver (noFail, type (:~>) (..))
+import Data.List (elemIndices)
+import Data.List.PointedList (PointedList (..))
+import qualified Data.List.PointedList as PL
+import qualified Data.List.PointedList.Circular as PLC
+import Text.Read (readMaybe)
 
-unshift :: a -> Tape a -> Tape a
-unshift y (Tape ls x rs) = Tape (x:ls) y rs
+step :: Int -> PointedList a -> a -> PointedList a
+step n t0 x = PL.insertRight x . PLC.moveN n $ t0
 
-step :: Int -> Tape a -> a -> Tape a
-step n t0 x = unshift x . moveC n $ t0
+day17a :: Int :~> Int
+day17a =
+  MkSol
+    { sParse = readMaybe
+    , sShow = show
+    , sSolve = \n -> case foldl' (step n) (PL.singleton 0) [1 .. 2017] of
+        PointedList _ _ (r : _) -> Just r
+        _ -> Nothing
+    }
 
-day17a :: Challenge
-day17a (read->n) = show r
+day17b :: Int :~> Int
+day17b =
+  MkSol
+    { sParse = readMaybe
+    , sShow = show
+    , sSolve = \n ->
+        noFail last
+          . elemIndices @Int 1
+          $ scanl (jump n) 0 [1 .. 5e7]
+    }
   where
-    Tape _ _ (r:_) = foldl' (step n) (Tape [] 0 []) [1 .. 2017]
-
-day17b :: Challenge
-day17b (read->n) = show . last
-                 . elemIndices @Int 1
-                 $ scanl jump 0 [1 .. 5e7]
-  where
-    jump i x = ((i + n) `mod` x) + 1
+    jump n i x = ((i + n) `mod` x) + 1

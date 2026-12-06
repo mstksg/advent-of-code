@@ -14,6 +14,7 @@ maybe more will come later?
 Reflections and detailed solutions are available on the wiki:
 
 *   [2016 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2016)
+*   [2017 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2017)
 *   [2018 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2018)
 *   [2019 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2019)
 *   [2020 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2020)
@@ -23,11 +24,6 @@ Reflections and detailed solutions are available on the wiki:
 *   [2024 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2024)
 *   [2025 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2025)
 *   [2026 Reflections](https://github.com/mstksg/advent-of-code/wiki/Reflections-2026)
-
-I have fully migrated everything here except for [2017][] (my first year
-participating), which used a different organization system.
-
-[2017]: https://github.com/mstksg/advent-of-code-2017
 
 ## `:~>` type
 
@@ -255,7 +251,7 @@ Old Repos
 ---------
 
 * [2016](https://github.com/mstksg/advent-of-code-2016) (Fully migrated)
-* [2017](https://github.com/mstksg/advent-of-code-2017)
+* [2017](https://github.com/mstksg/advent-of-code-2017) (Fully migrated)
 * [2018](https://github.com/mstksg/advent-of-code-2018) (Fully migrated)
 * [2019](https://github.com/mstksg/advent-of-code-2019) (Fully migrated)
 * [2020](https://github.com/mstksg/advent-of-code-2020) (Fully migrated)

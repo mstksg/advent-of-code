@@ -1,26 +1,55 @@
-module AOC2017.Day05 (day05a, day05b) where
+-- |
+-- Module      : AOC2017.Day05
+-- License     : BSD3
+--
+-- Stability   : experimental
+-- Portability : non-portable
+--
+-- Day 5.  See "AOC.Solver" for the types used in this module!
+module AOC2017.Day05 (
+  day05a,
+  day05b,
+)
+where
 
-import           AOC2017.Types     (Challenge)
-import           AOC2017.Util      (iterateMaybe)
-import           AOC2017.Util.Tape (Tape(..), move, unsafeTape)
+import AOC.Common (iterateMaybe, (!!!))
+import AOC.Solver (noFail, type (:~>) (..))
+import Control.Monad ((<=<))
+import Data.List.PointedList (PointedList (..), next, previous)
+import qualified Data.List.PointedList as PL
+import Text.Read (readMaybe)
+
+-- | Shifts the Tape to the left or right by a given amount
+move :: Int -> PointedList a -> Maybe (PointedList a)
+move n = case compare n 0 of
+  LT -> (!!! abs n) . iterate (previous =<<) . Just
+  EQ -> Just
+  GT -> (!!! n) . iterate (next =<<) . Just
 
 -- | Update the focused cell and follow the requested jump, if possible
-step
-    :: (Int -> Int)         -- ^ cell update function
-    -> Tape Int
-    -> Maybe (Tape Int)
-step f (Tape ls x rs) = move x (Tape ls (f x) rs)
+step ::
+  -- | cell update function
+  (Int -> Int) ->
+  PointedList Int ->
+  Maybe (PointedList Int)
+step f (PointedList ls x rs) = move x (PointedList ls (f x) rs)
 
-parse :: String -> Tape Int
-parse = unsafeTape . map read . lines
+day05a :: PointedList Int :~> Int
+day05a =
+  MkSol
+    { sParse = PL.fromList <=< traverse readMaybe . lines
+    , sShow = show
+    , sSolve = noFail $ length . iterateMaybe (step succ)
+    }
 
-day05a :: Challenge
-day05a = show . length . iterateMaybe (step succ  ) . parse
-
-day05b :: Challenge
-day05b = show . length . iterateMaybe (step update) . parse
+day05b :: PointedList Int :~> Int
+day05b =
+  MkSol
+    { sParse = sParse day05a
+    , sShow = show
+    , sSolve = noFail $ length . iterateMaybe (step update)
+    }
   where
     update x
-      | x >= 3    = x - 1
+      | x >= 3 = x - 1
       | otherwise = x + 1
-

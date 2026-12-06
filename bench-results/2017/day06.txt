@@ -1,0 +1,20 @@
+>> Day 06a
+benchmarking...
+time                 414.1 ms   (406.8 ms .. 423.3 ms)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 412.6 ms   (409.0 ms .. 414.6 ms)
+std dev              3.431 ms   (962.7 μs .. 4.461 ms)
+variance introduced by outliers: 19% (moderately inflated)
+
+* parsing and formatting times excluded
+
+>> Day 06b
+benchmarking...
+time                 407.4 ms   (370.6 ms .. 457.1 ms)
+                     0.998 R²   (0.995 R² .. 1.000 R²)
+mean                 409.2 ms   (398.5 ms .. 421.6 ms)
+std dev              12.73 ms   (6.033 ms .. 17.81 ms)
+variance introduced by outliers: 19% (moderately inflated)
+
+* parsing and formatting times excluded
+

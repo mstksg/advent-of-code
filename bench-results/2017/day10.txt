@@ -1,0 +1,20 @@
+>> Day 10a
+benchmarking...
+time                 101.4 μs   (98.25 μs .. 105.5 μs)
+                     0.992 R²   (0.989 R² .. 0.998 R²)
+mean                 98.70 μs   (96.77 μs .. 100.9 μs)
+std dev              6.345 μs   (3.817 μs .. 8.713 μs)
+variance introduced by outliers: 64% (severely inflated)
+
+* parsing and formatting times excluded
+
+>> Day 10b
+benchmarking...
+time                 10.11 ms   (9.838 ms .. 10.41 ms)
+                     0.994 R²   (0.984 R² .. 1.000 R²)
+mean                 10.06 ms   (9.917 ms .. 10.37 ms)
+std dev              573.4 μs   (142.5 μs .. 1.095 ms)
+variance introduced by outliers: 29% (moderately inflated)
+
+* parsing and formatting times excluded
+

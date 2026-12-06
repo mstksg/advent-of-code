@@ -1,0 +1,16 @@
+>> Day 08a
+benchmarking...
+time                 4.445 ms   (4.387 ms .. 4.507 ms)
+                     0.998 R²   (0.995 R² .. 0.999 R²)
+mean                 4.484 ms   (4.445 ms .. 4.553 ms)
+std dev              174.7 μs   (138.0 μs .. 246.1 μs)
+variance introduced by outliers: 20% (moderately inflated)
+
+>> Day 08b
+benchmarking...
+time                 4.249 ms   (4.180 ms .. 4.356 ms)
+                     0.996 R²   (0.990 R² .. 1.000 R²)
+mean                 4.291 ms   (4.233 ms .. 4.460 ms)
+std dev              282.6 μs   (90.24 μs .. 598.0 μs)
+variance introduced by outliers: 42% (moderately inflated)
+

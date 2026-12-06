@@ -1,0 +1,18 @@
+>> Day 04a
+benchmarking...
+time                 135.9 μs   (134.9 μs .. 137.1 μs)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 136.1 μs   (135.7 μs .. 136.8 μs)
+std dev              1.910 μs   (1.596 μs .. 2.574 μs)
+
+* parsing and formatting times excluded
+
+>> Day 04b
+benchmarking...
+time                 699.4 μs   (697.2 μs .. 702.4 μs)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 699.2 μs   (698.1 μs .. 701.1 μs)
+std dev              4.911 μs   (3.973 μs .. 6.061 μs)
+
+* parsing and formatting times excluded
+

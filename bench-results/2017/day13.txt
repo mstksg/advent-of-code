@@ -1,0 +1,19 @@
+>> Day 13a
+benchmarking...
+time                 419.2 ns   (418.2 ns .. 420.3 ns)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 418.4 ns   (417.2 ns .. 421.8 ns)
+std dev              6.495 ns   (1.742 ns .. 13.48 ns)
+variance introduced by outliers: 17% (moderately inflated)
+
+* parsing and formatting times excluded
+
+>> Day 13b
+benchmarking...
+time                 96.57 ms   (95.79 ms .. 97.24 ms)
+                     1.000 R²   (1.000 R² .. 1.000 R²)
+mean                 96.36 ms   (95.97 ms .. 96.71 ms)
+std dev              587.9 μs   (433.7 μs .. 760.6 μs)
+
+* parsing and formatting times excluded
+

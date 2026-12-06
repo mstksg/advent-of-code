@@ -1,0 +1,20 @@
+>> Day 12a
+benchmarking...
+time                 199.4 μs   (196.7 μs .. 202.1 μs)
+                     0.998 R²   (0.996 R² .. 1.000 R²)
+mean                 198.6 μs   (197.5 μs .. 201.0 μs)
+std dev              5.477 μs   (2.583 μs .. 9.728 μs)
+variance introduced by outliers: 22% (moderately inflated)
+
+* parsing and formatting times excluded
+
+>> Day 12b
+benchmarking...
+time                 744.5 μs   (741.1 μs .. 752.6 μs)
+                     0.998 R²   (0.995 R² .. 1.000 R²)
+mean                 747.1 μs   (741.8 μs .. 760.7 μs)
+std dev              27.26 μs   (5.917 μs .. 53.59 μs)
+variance introduced by outliers: 28% (moderately inflated)
+
+* parsing and formatting times excluded
+

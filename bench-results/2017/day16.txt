@@ -1,0 +1,15 @@
+>> Day 16a
+benchmarking...
+time                 52.77 ms   (51.30 ms .. 54.36 ms)
+                     0.996 R²   (0.988 R² .. 0.999 R²)
+mean                 52.77 ms   (52.00 ms .. 54.01 ms)
+std dev              1.793 ms   (1.059 ms .. 2.841 ms)
+
+>> Day 16b
+benchmarking...
+time                 46.30 ms   (44.73 ms .. 47.83 ms)
+                     0.996 R²   (0.988 R² .. 0.999 R²)
+mean                 46.37 ms   (45.38 ms .. 47.64 ms)
+std dev              2.250 ms   (1.500 ms .. 3.414 ms)
+variance introduced by outliers: 13% (moderately inflated)
+

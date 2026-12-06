@@ -1,0 +1,20 @@
+>> Day 14a
+benchmarking...
+time                 89.42 μs   (89.04 μs .. 89.92 μs)
+                     0.999 R²   (0.998 R² .. 1.000 R²)
+mean                 88.70 μs   (88.06 μs .. 90.10 μs)
+std dev              3.090 μs   (1.206 μs .. 6.124 μs)
+variance introduced by outliers: 35% (moderately inflated)
+
+* parsing and formatting times excluded
+
+>> Day 14b
+benchmarking...
+time                 14.77 ms   (14.46 ms .. 14.95 ms)
+                     0.998 R²   (0.994 R² .. 1.000 R²)
+mean                 14.93 ms   (14.82 ms .. 15.33 ms)
+std dev              546.8 μs   (189.1 μs .. 1.051 ms)
+variance introduced by outliers: 11% (moderately inflated)
+
+* parsing and formatting times excluded
+
