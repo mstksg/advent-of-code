@@ -5,8 +5,11 @@
 9-2,4
 3-1
 8-3
->>>lightA:11,20:string
->>>lightB:10,22:string
->>>lightC:12,20:string
+>>>lightAX:11:int
+>>>lightAY:20:int
+>>>lightBX:10:int
+>>>lightBY:22:int
+>>>lightCX:12:int
+>>>lightCY:20:int
 >>>target:7:int
 >>> 12,22

@@ -22,11 +22,13 @@
 --     will recommend what should go in place of the underscores.
 module AOC2026.Day06 (
   day06a,
-  day06b
+  day06b,
 )
 where
 
 import AOC.Prelude
+import Data.Bitraversable (bitraverse)
+import qualified Data.Foldable1 as F1
 import qualified Data.Graph.Inductive as G
 import qualified Data.IntMap as IM
 import qualified Data.IntMap.NonEmpty as NEIM
@@ -42,172 +44,84 @@ import qualified Data.Sequence as Seq
 import qualified Data.Sequence.NonEmpty as NESeq
 import qualified Data.Set as S
 import qualified Data.Set.NonEmpty as NES
-import qualified Data.Foldable1 as F1
 import qualified Data.Text as T
 import qualified Data.Vector as V
 import qualified Linear as L
+import Linear.V4 (V4 (..))
 import qualified Text.Megaparsec as P
 import qualified Text.Megaparsec.Char as P
 import qualified Text.Megaparsec.Char.Lexer as PP
 
--- 1452-1468,1354
--- 1250-53,1525,647
--- 325-984
+allConns :: IntMap IntSet -> IntMap IntSet
+allConns mp = IM.fromListWith (<>) do
+  (k, vs) <- IM.toList mp
+  v <- IS.toList vs
+  [(k, IS.singleton v), (v, IS.singleton k)]
 
-day06a :: _ :~> _
+neighbs :: IntMap IntSet -> Int -> Set Int
+neighbs conns = foldMap (S.fromList . IS.toList) . flip IM.lookup conns
+
+cornersOf :: IntMap IntSet -> Maybe (V4 Int)
+cornersOf = preview _ListV4 . IM.keys . IM.mapMaybe (preview _ListV2 . IS.toList)
+
+day06a :: IntMap IntSet :~> Int
 day06a =
   MkSol
     { sParse =
-        noFail $
-          IM.fromListWith (<>)
-              . map ((\case x:y:_ -> (read x, IS.fromList $ map read (splitOn "," y))) . splitOn "-")
-              . lines
+        fmap (IM.fromListWith (<>))
+          . traverse
+            ( bitraverse readMaybe (fmap IS.fromList . traverse readMaybe . splitOn ",")
+                <=< listTup
+                . splitOn "-"
+            )
+          . lines
     , sShow = show
     , sSolve =
-        \mp ->
-          let allItems = IM.foldMapWithKey (\k xs -> IS.insert k xs) mp
-              allConns = IM.fromListWith (<>) do
-                  (k, vs) <- IM.toList mp
-                  v <- IS.toList vs
-                  [(k,IS.singleton v),(v, IS.singleton k)]
-              sideLength = round . sqrt . fromIntegral $ IS.size allItems
-              -- (seedN, V2 sa sb) = head . IM.toList $ IM.mapMaybe ((\case [x,y] -> Just $ V2 x y; _ -> Nothing) . IS.toList) allConns
-              -- seedSet = M.fromList [(0, seedN), (V2 0 1, sa), (V2 1 0, sb)]
-              corners = IM.keys $ IM.mapMaybe ((\case [x,y] -> Just $ V2 x y; _ -> Nothing) . IS.toList) allConns
-              bbSet :: Set Point
-              bbSet = fillBoundingBox (V2 0 (fromIntegral (sideLength - 1)))
-              dists = floodFillSteps (foldMap (S.fromList . IS.toList) . flip IM.lookup allConns) (S.fromList corners)
-          in listToMaybe . map fst . sortOn (Down . snd) $ M.toList dists
-              -- expand :: Map Point Int -> Set (Map Point Int)
-              -- expand soFar = traceShow soFar $ case S.lookupMin $ bbSet `S.difference` M.keysSet soFar of
-              --   Nothing -> S.empty
-              --   Just newPoint ->
-              --     let newNeighbs :: Map Point Int
-              --         newNeighbs = M.restrictKeys soFar (cardinalNeighbsSet newPoint)
-              --         candidateNeighbs :: IntMap IntSet
-              --         candidateNeighbs = IM.restrictKeys allConns (IS.fromList $ toList newNeighbs)
-              --      in case NE.nonEmpty (toList  candidateNeighbs) of
-              --           Nothing -> S.empty
-              --           Just p ->
-              --             let good = F1.foldr1 IS.intersection p `IS.difference` IS.fromList (toList soFar)
-              --              in S.fromList $ flip (M.insert newPoint) soFar <$> IS.toList good
-              -- -- (_, filled):_ = execStateT (traverse pickIt (toList bb)) (allConns, IM.empty)
-              -- targ = fromIntegral $ (sideLength `div` 2)
-              -- -- findCenter = lookup targ . map swap . IM.toList filled
-          -- -- in lookup targ $ map swap $ IM.toList filled
-           -- -- in Just seedSet
-           -- in M.lookup targ . last =<< bfs expand seedSet ((== bbSet) . M.keysSet)
+        \mp -> do
+          let conns = allConns mp
+          corners <- cornersOf conns
+          let dists = floodFillSteps (neighbs conns) (S.fromList (toList corners))
+          listToMaybe . map fst . sortOn (Down . snd) $ M.toList dists
     }
-  where
-    pickIt :: Point -> StateT (IntMap IntSet, IntMap Point) [] ()
-    pickIt here = StateT \(!remaining, !placed) -> do
-      (k, links) <- IM.toList remaining
-      traceShowM k
-      guard $ flip all (IS.toList links) \n ->
-          case IM.lookup n placed of
-            Nothing -> True
-            Just l -> l `S.member` cardinalNeighbsSet here
-      pure ((), (IM.delete k remaining, IM.insert k here placed))
 
-
--- -- | Breadth-first search, with loop detection
--- bfs ::
---   forall n.
---   Ord n =>
---   -- | neighborhood
---   (n -> Set n) ->
---   -- | start
---   n ->
---   -- | target
---   (n -> Bool) ->
---   -- | the shortest path, if it exists
---   Maybe [n]
-
--- fillBoundingBox ::
---   (Foldable f, Applicative g, Ord a, Ord (g a), Traversable g, Enum a) =>
---   f (g a) ->
---   Set (g a)
--- fillBoundingBox ps = case boundingBox' ps of
---   Nothing -> S.empty
---   Just (V2 mins maxs) -> S.fromList $ sequenceA $ liftA2 enumFromTo mins maxs
-
-day06b :: _ :~> _
+day06b :: IntMap IntSet :~> Point
 day06b =
   MkSol
     { sParse = sParse day06a
     , sShow = intercalate "," . fmap show . toList
     , sSolve =
-        \mp ->
-          let allItems = IM.foldMapWithKey (\k xs -> IS.insert k xs) mp
-              allConns = IM.fromListWith (<>) do
-                  (k, vs) <- IM.toList mp
-                  v <- IS.toList vs
-                  [(k,IS.singleton v),(v, IS.singleton k)]
-              sideLength = round . sqrt . fromIntegral $ IS.size allItems
-              -- (seedN, V2 sa sb) = head . IM.toList $ IM.mapMaybe ((\case [x,y] -> Just $ V2 x y; _ -> Nothing) . IS.toList) allConns
-              -- seedSet = M.fromList [(0, seedN), (V2 0 1, sa), (V2 1 0, sb)]
-              corners = IM.keys $ IM.mapMaybe ((\case [x,y] -> Just $ V2 x y; _ -> Nothing) . IS.toList) allConns
-              pathTo x y = (x:) . fromJust $ bfs (foldMap (S.fromList . IS.toList) . flip IM.lookup allConns) x (== y)
-              -- Just center = listToMaybe . map fst . sortOn (Down . snd) $ M.toList dists
+        \mp -> do
+          let conns = allConns mp
+              sideLength = round . sqrt @Double . fromIntegral $ IM.size conns
+          corners <- cornersOf conns
+          let pathTo x y = (x :) <$> bfs (neighbs conns) x (== y)
               edges = M.fromListWith (<>) do
-                  c <- corners
-                  d <- corners
-                  let path = pathTo c d
-                  guard $ length path == sideLength
-                  pure (c, M.singleton d (pathTo c d))
-              (topLeft, [(topRight, topEdge), (bottomLeft, _)]):_ = second M.toList <$> M.toList edges
-              bottomRight:_ = filter (`notElem` [topLeft, topRight, bottomLeft]) corners
-              bottomEdge = (edges M.! bottomLeft) M.! bottomRight
-              rows = zipWith pathTo topEdge bottomEdge
-              coords = M.fromList do
-                (y, r) <- zip [0..] rows
-                (x, c) <- zip [0..] r
+                c <- toList corners
+                d <- toList corners
+                path <- maybeToList $ pathTo c d
+                guard $ length path == sideLength
+                pure (c, M.singleton d path)
+          (topLeft, [(topRight, topEdge), (bottomLeft, _)]) : _ <- pure $ second M.toList <$> M.toList edges
+          bottomRight : _ <- pure $ filter (`notElem` [topLeft, topRight, bottomLeft]) (toList corners)
+          bottomEdge <- M.lookup bottomRight =<< M.lookup bottomLeft edges
+          rows <- sequence $ zipWith pathTo topEdge bottomEdge
+          let coords = M.fromList do
+                (y, r) <- zip [0 ..] rows
+                (x, c) <- zip [0 ..] r
                 pure (V2 x y, c)
-              -- topLeft:otherCorners = corners
-              -- bbSet :: Set Point
-              -- bbSet = fillBoundingBox (V2 0 (fromIntegral (sideLength - 1)))
-              -- dists = floodFillSteps (foldMap (S.fromList . IS.toList) . flip IM.lookup allConns) (S.fromList corners)
-              -- cornerDists = M.fromSet (floodFillSteps (foldMap (S.fromList . IS.toList) . flip IM.lookup allConns) . S.singleton) (S.fromList corners)
-
-          -- in Just $ M.lookup 1 <$> cornerDists
-          in listToMaybe do
-                rot <- toList allD8
-                let rotted = M.mapKeys (orientPoint rot) coords
-                    -- Just minC = minCorner' (M.keysSet rotted)
-                    -- shifted = M.mapKeys (subtract minC) rotted
-                    pointPos = M.fromList . map swap $ M.toList rotted
-                    onePos = pointPos M.! 1
-                    -- shift = V2 11 20 - onePos
-                    shift = V2 47 30 - onePos
-                    shifted' = M.mapKeys (+ shift) rotted
-                    pointPos' = M.fromList . map swap $ M.toList shifted'
-                guard $ (pointPos' M.! 2) == V2 29 59
-                guard $ (pointPos' M.! 3) == V2 56 35
-                maybeToList $ M.lookup 2026 pointPos'
-                -- guard $ (pointPos' M.! 2) == V2 10 22
-                -- -- guard $ (pointPos' M.! 3) == V2 12 20
-                -- traceShowM (rotted, onePos, shift, shifted')
-                -- pure $ M.lookup 7 pointPos'
--- minCorner' :: (Foldable f, Applicative g, Ord a) => f (g a) -> Maybe (g a)
--- minCorner' = fmap minCorner . NE.nonEmpty . toList
-                -- pure $ (`M.lookup` pointPos') <$> [1,2,3,2026]
-              -- expand :: Map Point Int -> Set (Map Point Int)
-              -- expand soFar = traceShow soFar $ case S.lookupMin $ bbSet `S.difference` M.keysSet soFar of
-              --   Nothing -> S.empty
-              --   Just newPoint ->
-              --     let newNeighbs :: Map Point Int
-              --         newNeighbs = M.restrictKeys soFar (cardinalNeighbsSet newPoint)
-              --         candidateNeighbs :: IntMap IntSet
-              --         candidateNeighbs = IM.restrictKeys allConns (IS.fromList $ toList newNeighbs)
-              --      in case NE.nonEmpty (toList  candidateNeighbs) of
-              --           Nothing -> S.empty
-              --           Just p ->
-              --             let good = F1.foldr1 IS.intersection p `IS.difference` IS.fromList (toList soFar)
-              --              in S.fromList $ flip (M.insert newPoint) soFar <$> IS.toList good
-              -- -- (_, filled):_ = execStateT (traverse pickIt (toList bb)) (allConns, IM.empty)
-              -- targ = fromIntegral $ (sideLength `div` 2)
-              -- -- findCenter = lookup targ . map swap . IM.toList filled
-          -- -- in lookup targ $ map swap $ IM.toList filled
-           -- -- in Just seedSet
-           -- in M.lookup targ . last =<< bfs expand seedSet ((== bbSet) . M.keysSet)
+              lightA, lightB, lightC :: Point
+              lightA = V2 (dyno_ "lightAX" 47) (dyno_ "lightAY" 30)
+              lightB = V2 (dyno_ "lightBX" 29) (dyno_ "lightBY" 59)
+              lightC = V2 (dyno_ "lightCX" 56) (dyno_ "lightCY" 35)
+          listToMaybe do
+            rot <- toList allD8
+            let rotted = M.mapKeys (orientPoint rot) coords
+                pointPos = M.fromList . map swap $ M.toList rotted
+            onePos <- maybeToList $ M.lookup 1 pointPos
+            let shift = lightA - onePos
+                shifted' = M.mapKeys (+ shift) rotted
+                pointPos' = M.fromList . map swap $ M.toList shifted'
+            guard $ M.lookup 2 pointPos' == Just lightB
+            guard $ M.lookup 3 pointPos' == Just lightC
+            maybeToList $ M.lookup (dyno_ "target" 2026) pointPos'
     }
