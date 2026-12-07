@@ -1,6 +1,4 @@
 {-# LANGUAGE NamedFieldPuns #-}
-{-# OPTIONS_GHC -Wno-unused-imports #-}
-{-# OPTIONS_GHC -Wno-unused-top-binds #-}
 
 -- |
 -- Module      : AOC2026.Day06
@@ -10,48 +8,35 @@
 -- Portability : non-portable
 --
 -- Day 6.  See "AOC.Solver" for the types used in this module!
---
--- After completing the challenge, it is recommended to:
---
--- *   Replace "AOC.Prelude" imports to specific modules (with explicit
---     imports) for readability.
--- *   Remove the @-Wno-unused-imports@ and @-Wno-unused-top-binds@
---     pragmas.
--- *   Replace the partial type signatures underscores in the solution
---     types @_ :~> _@ with the actual types of inputs and outputs of the
---     solution.  You can delete the type signatures completely and GHC
---     will recommend what should go in place of the underscores.
 module AOC2026.Day06 (
   day06a,
   day06b,
 )
 where
 
-import AOC.Prelude
+import AOC.Common (floodFillSteps, listTup, _ListV2, _ListV4)
+import AOC.Common.Point (Point, allD8, orientPoint)
+import AOC.Common.Search (bfsDistancesUntil)
+import AOC.Solver (dyno_, type (:~>) (..))
+import Control.Lens (preview)
+import Control.Monad (guard, (<=<))
 import Data.Bitraversable (bitraverse)
-import qualified Data.Foldable1 as F1
-import qualified Data.Graph.Inductive as G
+import Data.Foldable (find, toList)
+import Data.IntMap (IntMap)
 import qualified Data.IntMap as IM
-import qualified Data.IntMap.NonEmpty as NEIM
+import Data.IntSet (IntSet)
 import qualified Data.IntSet as IS
-import qualified Data.IntSet.NonEmpty as NEIS
-import qualified Data.List.NonEmpty as NE
-import qualified Data.List.PointedList as PL
-import qualified Data.List.PointedList.Circular as PLC
+import Data.List (intercalate)
+import Data.List.Split (splitOn)
 import qualified Data.Map as M
-import qualified Data.Map.NonEmpty as NEM
-import qualified Data.OrdPSQ as PSQ
-import qualified Data.Sequence as Seq
-import qualified Data.Sequence.NonEmpty as NESeq
+import Data.Maybe (listToMaybe)
+import Data.Ord (comparing)
+import Data.Set (Set)
 import qualified Data.Set as S
-import qualified Data.Set.NonEmpty as NES
-import qualified Data.Text as T
-import qualified Data.Vector as V
-import qualified Linear as L
+import Linear.V2 (V2 (..))
 import Linear.V4 (V4 (..))
-import qualified Text.Megaparsec as P
-import qualified Text.Megaparsec.Char as P
-import qualified Text.Megaparsec.Char.Lexer as PP
+import Safe.Foldable (maximumByMay)
+import Text.Read (readMaybe)
 
 allConns :: IntMap IntSet -> IntMap IntSet
 allConns mp = IM.fromListWith (<>) do
@@ -73,7 +58,7 @@ day06a =
           . traverse
             ( bitraverse readMaybe (fmap IS.fromList . traverse readMaybe . splitOn ",")
                 <=< listTup
-                . splitOn "-"
+                  . splitOn "-"
             )
           . lines
     , sShow = show
@@ -97,29 +82,25 @@ day06b =
         \mp -> do
           let conns = allConns mp
               sideLength = round . sqrt @Double . fromIntegral $ IM.size conns
-          corners <- cornersOf conns
-          let pathTo x y = (x :) <$> bfs (neighbs conns) x (== y)
-              edges = IM.fromListWith (<>) do
-                c <- toList corners
-                d <- toList corners
-                path <- maybeToList $ pathTo c d
-                guard $ length path == sideLength
-                pure (c, IM.singleton d path)
-          (topLeftAndBottomRight, edges') <- IM.minView edges
-          (_, bottomRightEdges) <-
-            IM.lookupMin $ edges' `IM.difference` topLeftAndBottomRight
-          V2 (_, topEdge) (bottomLeft, _) <- preview _ListV2 . IM.toList $ topLeftAndBottomRight
-          bottomEdge <- reverse <$> IM.lookup bottomLeft bottomRightEdges
-          rows <- zipWithM pathTo topEdge bottomEdge
-          let coords = IM.fromList do
-                (y, r) <- zip [0 ..] rows
-                (x, c) <- zip [0 ..] r
-                pure (c, V2 x y)
               lightA, lightB, lightC :: Point
               lightA = V2 (dyno_ "lightAX" 47) (dyno_ "lightAY" 30)
               lightB = V2 (dyno_ "lightBX" 29) (dyno_ "lightBY" 59)
               lightC = V2 (dyno_ "lightCX" 56) (dyno_ "lightCY" 35)
-          refCoords <- traverse (`IM.lookup` coords) (Ref 1 2 3 (dyno_ "target" 2026))
+              pointsOfInterest = Ref 1 2 3 $ dyno_ "target" 2026
+              coversInterest = S.isSubsetOf . S.fromList $ toList pointsOfInterest
+          topLeft : otherCorners <- toList <$> cornersOf conns
+          let distFromTopLeft = bfsDistancesUntil (neighbs conns) topLeft \seen ->
+                coversInterest (M.keysSet seen) && any (`M.member` seen) otherCorners
+          topRight <- find (elem (sideLength - 1) . (`M.lookup` distFromTopLeft)) otherCorners
+          let distFromTopRight =
+                bfsDistancesUntil (neighbs conns) topRight $
+                  coversInterest . M.keysSet
+              coordOf n = do
+                dA <- M.lookup n distFromTopLeft
+                dB <- M.lookup n distFromTopRight
+                let x = (dA - dB + sideLength - 1) `div` 2
+                pure $ V2 x (dA - x)
+          refCoords <- traverse coordOf pointsOfInterest
           listToMaybe do
             rot <- toList allD8
             let rotted@Ref{r1 = onePos} = orientPoint rot <$> refCoords
