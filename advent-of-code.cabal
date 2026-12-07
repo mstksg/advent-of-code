@@ -231,6 +231,7 @@ common solver-deps
     , grid
     , groups
     , hashable
+    , hmatrix
     , lens
     , linear
     , logict

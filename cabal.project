@@ -7,3 +7,6 @@ source-repository-package
   location: https://github.com/mstksg/advent-of-code-api
   tag: 375edf985c74c01a9d1d894a05b01d5a431c87c8
   --sha256: 13iczxss1fqqfm9xqwwzd4pmcd69hzl4v2pdjp09v7j5fx7psspi
+
+package hmatrix
+  flags: +openblas
