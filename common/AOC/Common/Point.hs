@@ -14,6 +14,7 @@ module AOC.Common.Point (
   mannNorm,
   mulPoint,
   lineTo,
+  parsePoint,
 
   -- * Linear operations
   module L,
@@ -92,6 +93,7 @@ import Data.IntSet (IntSet)
 import qualified Data.IntSet as IS
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
+import Data.List.Split (splitOn)
 import Data.Map (Map)
 import qualified Data.Map as M
 import Data.Map.Lens
@@ -120,6 +122,7 @@ import qualified Linear.V1 as L
 import qualified Linear.V2 as L
 import qualified Linear.V3 as L
 import qualified Linear.Vector as L
+import Text.Read (readMaybe)
 
 -- | 2D Coordinate
 type Point = V2 Int
@@ -537,6 +540,13 @@ parseLettersSafe ::
 parseLettersSafe = OCR.parseLettersWith (view _x) (view _y)
 
 -- | Lattice points for line between points, not including endpoints
+parsePoint :: String -> Maybe Point
+parsePoint str = case splitOn "," str of
+  [x, y] -> V2 <$> readInt x <*> readInt y
+  _ -> Nothing
+  where
+    readInt = readMaybe . filter (/= '+')
+
 lineTo :: Point -> Point -> [Point]
 lineTo p0 p1 = [p0 + t *^ step | t <- [1 .. gcf - 1]]
   where
