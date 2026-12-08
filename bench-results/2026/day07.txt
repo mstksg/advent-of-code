@@ -1,0 +1,14 @@
+>> Day 07a
+benchmarking...
+time                 56.33 ms   (54.56 ms .. 57.56 ms)
+                     0.998 R²   (0.996 R² .. 1.000 R²)
+mean                 55.46 ms   (54.61 ms .. 56.30 ms)
+std dev              1.541 ms   (1.059 ms .. 2.155 ms)
+
+>> Day 07b
+benchmarking...
+time                 52.16 ms   (51.36 ms .. 53.00 ms)
+                     0.999 R²   (0.998 R² .. 1.000 R²)
+mean                 52.30 ms   (51.90 ms .. 52.65 ms)
+std dev              668.4 μs   (486.1 μs .. 976.7 μs)
+
