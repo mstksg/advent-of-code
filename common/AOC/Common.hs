@@ -147,6 +147,7 @@ module AOC.Common (
   pascals,
   triangles,
   triangleNumber,
+  inverseTriangular,
 
   -- * Comonad stuff
   matchMap,
@@ -237,6 +238,7 @@ import Linear (
   V4 (..),
   det22,
  )
+import Math.NumberTheory.Roots (integerSquareRoot)
 import qualified Numeric.Lens as L
 import Safe
 import Text.Read (readMaybe)
@@ -1146,8 +1148,11 @@ pascals = repeat 1 : map (drop 1 . L.scanl' (+) 0) pascals
 triangles :: [Int]
 triangles = 0 : (pascals !! 2)
 
-triangleNumber :: Int -> Int
+triangleNumber :: Integral a => a -> a
 triangleNumber n = (n * (n + 1)) `div` 2
+
+inverseTriangular :: Integral a => a -> a
+inverseTriangular n = (integerSquareRoot (8 * n + 1) - 1) `div` 2
 
 mapMaybeSet :: Ord b => (a -> Maybe b) -> Set a -> Set b
 mapMaybeSet f = S.fromList . mapMaybe f . S.toList

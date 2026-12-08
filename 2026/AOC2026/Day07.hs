@@ -15,13 +15,16 @@ where
 import AOC.Common (firstJust)
 import AOC.Common.Point (Point, parsePoint)
 import AOC.Solver (type (:~>) (..))
-import Control.Monad (guard)
+import Control.Monad (guard, join)
 import Data.Bifunctor (second)
 import Data.Foldable (toList)
+import Data.Functor ((<&>))
 import Data.List (intercalate, uncons)
 import Data.Map (Map)
 import qualified Data.Map as M
 import qualified Data.Set as S
+import Data.Set.NonEmpty (NESet)
+import qualified Data.Set.NonEmpty as NES
 import Data.Traversable (for)
 import Linear.V2 (V2 (..))
 
@@ -97,8 +100,22 @@ day07 target =
                 pure (round . (/ negate x) <$> rowConst)
     }
 
-day07a :: [(String, Con String)] :~> V2 Int
-day07a = day07 "SHOVEL"
+day07a :: Map String (NESet (Con String)) :~> Point
+day07a =
+  MkSol
+    { sParse =
+        fmap (M.fromListWith (<>) . map (second NES.singleton)) . traverse parseConstraint . lines
+    , sShow = intercalate "," . fmap show . toList
+    , sSolve =
+        \mp ->
+          let res = mp <&> \constr -> S.lookupMin . foldr1 S.intersection =<< traverse go (NES.toList constr)
+              look q = join $ M.lookup q res
+              go = \case
+                At p -> Just $ S.singleton p
+                Halfway q r -> S.singleton . fmap (`div` 2) <$> ((+) <$> look q <*> look r)
+                Relative v q -> S.singleton . (+ v) <$> look q
+           in look "SHOVEL"
+    }
 
 day07b :: [(String, Con String)] :~> V2 Int
 day07b = day07 "X"

@@ -163,6 +163,7 @@ library aoc-common
     , ghc-typelits-natnormalise
     , groups
     , hashable
+    , integer-roots
     , lens
     , linear
     , megaparsec
@@ -232,6 +233,7 @@ common solver-deps
     , groups
     , hashable
     , hmatrix
+    , integer-roots
     , lens
     , linear
     , logict
