@@ -23,6 +23,14 @@ import Safe (lastMay)
 import Text.Read (readMaybe)
 
 -- | for index i, what pos did it come from?
+--
+-- The algorithm effectively follows:
+-- [0],[2,1],[4,3,2],[6,5,4,3],[8,7,6,5,4],[10,9,8,7,6,5]
+--
+-- So the process is
+-- 1. get inverse triangle number to figure out which chunk you are in
+-- 2. count back for position within internal triangle number
+-- 3. the bottom number is n, so...shift relative to that
 backIndex :: Integer -> Integer
 backIndex n = (endChun - n - 1) + chun
   where
