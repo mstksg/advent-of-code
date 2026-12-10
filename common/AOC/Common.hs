@@ -880,6 +880,9 @@ floodFillCount f = go 0 S.empty
         outr' = foldMap f outr `S.difference` innr'
 
 -- | Flood fill from a starting set, with the shortest distance
+--
+-- This is basically 'bfsDistances' except you can pass in a set of start
+-- points.
 floodFillSteps ::
   Ord a =>
   -- | Expansion (be sure to limit allowed points)

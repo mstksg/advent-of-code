@@ -162,6 +162,8 @@ bfsActions ex x0 dest = reconstruct <$> go (addBack x0 Nothing (BAS M.empty Seq.
 
 -- | Breadth-first search, giving the distance to every reachable node in
 -- one pass instead of a separate search per target.
+--
+-- If you need a set of start points, use 'floodFillSteps' instead.
 bfsDistances ::
   Ord n =>
   -- | neighborhood

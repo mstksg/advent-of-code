@@ -104,8 +104,9 @@ day10b =
     go mp = fst <$> aStar heuristic (M.fromSet (const 1) . walk) (V.fromList start) (== V.fromList finish)
     -- go mp = length . snd <$> aStar heuristic (M.fromSet (const 1) . walk) start (== finish)
       where
-        (start, finish, _) = unzip3 $ partition mp
-        heuristic = maximum . zipWith mannDist finish . toList
+        (start, finish, regions) = unzip3 $ partition mp
+        dists = zipWith (\f r -> bfsDistances (S.intersection r . cardinalNeighbsSet) f) finish regions
+        heuristic = maximum . zipWith (\dm p -> M.findWithDefault 0 p dm) dists . toList
         -- heuristic = sum . map (`div` length start) . zipWith mannDist finish . toList
         walk v = S.fromList $ do
           d <- toList allDir
