@@ -12,6 +12,7 @@ module AOC2026.Day11 (
 )
 where
 
+import AOC.Common.Interval (integerSingleton, integerWidth, shiftIntegerSet)
 import AOC.Solver (noFail, type (:~>) (..))
 import Control.DeepSeq (NFData)
 import Data.ExtendedReal (Extended (..))
@@ -78,15 +79,15 @@ day11b =
     , sShow = show
     , sSolve =
         fmap sum
-          . traverse widthMe
+          . traverse integerWidth
           . IVS.toList
-          . foldl' stepBack (IVS.singleton $ IV.singleton 2026)
+          . foldl' stepBack (IVS.singleton $ integerSingleton 2026)
           . reverse
     }
   where
-    stepBack i (cmd, Nothing) = shiftIset (runCmdIVal cmd) i
+    stepBack i (cmd, Nothing) = shiftIntegerSet (runCmdIVal cmd) i
     stepBack i (cmd, Just c) =
-      IVS.intersection (shiftIset (runCmdIVal cmd) i) (IVS.singleton (condIval c))
+      IVS.intersection (shiftIntegerSet (runCmdIVal cmd) i) (IVS.singleton (condIval c))
         <> IVS.delete (condIval c) i
 
 runCmdIVal :: Cmd -> IV.Interval Integer -> IV.Interval Integer
@@ -96,29 +97,5 @@ runCmdIVal = \case
 
 condIval :: Cond -> IV.Interval Integer
 condIval = \case
-  Gt n -> Finite n IV.<..<= PosInf
+  Gt n -> Finite (n + 1) IV.<=..< PosInf
   Lt n -> NegInf IV.<=..< Finite n
-
--- | Hm the mergeGaps is only here because of a shortcoming of data-interval's
--- IntervalSet not being well-defined for discrete values. TODO we should
--- really have an alternate module that doesn't require this
-shiftIset ::
-  (IV.Interval Integer -> IV.Interval Integer) -> IVS.IntervalSet Integer -> IVS.IntervalSet Integer
-shiftIset f = IVS.fromList . mergeGaps . map f . IVS.toList
-  where
-    mergeGaps [] = []
-    mergeGaps [x] = [x]
-    mergeGaps (x : y : xs) = case (IV.upperBound' x, IV.lowerBound' y) of
-      ((Finite ub, IV.Closed), (Finite lb, IV.Closed))
-        | ub + 1 == lb ->
-            IV.interval (IV.lowerBound' x) (IV.upperBound' y) : mergeGaps (y : xs)
-      _ -> x : mergeGaps (y : xs)
-
--- | See 'shiftIset': TODO, make a new type that doesn't require this
-widthMe :: IV.Interval Integer -> Maybe Integer
-widthMe iv = case (IV.lowerBound' iv, IV.upperBound' iv) of
-  ((Finite l, IV.Open), (Finite u, IV.Open)) -> Just $ u - l - 1
-  ((Finite l, IV.Closed), (Finite u, IV.Open)) -> Just $ u - l
-  ((Finite l, IV.Open), (Finite u, IV.Closed)) -> Just $ u - l
-  ((Finite l, IV.Closed), (Finite u, IV.Closed)) -> Just $ u - l + 1
-  _ -> Nothing

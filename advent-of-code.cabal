@@ -151,6 +151,7 @@ library aoc-common
     , bitvec
     , comonad
     , containers
+    , data-interval
     , data-memocombinators
     , deepseq
     , fgl
@@ -188,6 +189,7 @@ library aoc-common
   exposed-modules:
     AOC.Common
     AOC.Common.FinitarySet
+    AOC.Common.Interval
     AOC.Common.Parser
     AOC.Common.Point
     AOC.Common.Search

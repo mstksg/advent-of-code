@@ -13,6 +13,7 @@ module AOC2025.Day05 (
 where
 
 import AOC.Common (countTrue, listTup, readAll)
+import AOC.Common.Interval (integerWidth)
 import AOC.Solver (noFail, (:~>) (..))
 import Control.Monad ((<=<))
 import Data.ExtendedReal (Extended (..))
@@ -42,9 +43,8 @@ day05b =
     { sParse = fmap fst . sParse day05a
     , sShow = show
     , sSolve =
-        noFail $
-          sum
-            . map ((+ 1) . I.width)
-            . IVS.toAscList
-            . foldMap (\(x, y) -> IVS.singleton $ Finite x I.<=..<= Finite y)
+        fmap sum
+          . traverse integerWidth
+          . IVS.toAscList
+          . foldMap (\(x, y) -> IVS.singleton $ Finite x I.<=..<= Finite y)
     }

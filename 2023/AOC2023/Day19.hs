@@ -12,7 +12,8 @@ module AOC2023.Day19 (
 )
 where
 
-import AOC.Common (chooseEither, countTrue)
+import AOC.Common (chooseEither)
+import AOC.Common.Interval (integerWidth)
 import AOC.Common.Parser (
   CharParser,
   fullLine,
@@ -177,14 +178,11 @@ difference (XmasSet xs) (XmasSet xs') =
   where
     diffWith f a b = reMap $ IVM.intersectionWith f a b <> IVM.difference a b
 
-size :: XmasSet -> Int
-size (XmasSet xs) = (sumBySize . sumBySize . sumBySize) (sum . map ivalSize . IVS.toList) xs
+size :: XmasSet -> Maybe Int
+size (XmasSet xs) =
+  (sumBySize . sumBySize . sumBySize) (fmap sum . traverse integerWidth . IVS.toList) xs
   where
-    sumBySize f = sum . map (\(i, a) -> ivalSize i * f a) . IVM.toList
-    ivalSize i =
-      IV.width i
-        - 1
-        + countTrue (== IV.Closed) (map snd [IV.lowerBound' i, IV.upperBound' i])
+    sumBySize f = fmap sum . traverse (\(i, a) -> (*) <$> integerWidth i <*> f a) . IVM.toList
 
 xmasRule :: Rule XmasSet -> XmasSet -> XmasSet
 xmasRule Rule{..} rest = case rResult of
@@ -228,6 +226,5 @@ day19b =
     { sParse = parseMaybe' $ M.fromList <$> P.many (fullLine workflowParser)
     , sShow = show
     , sSolve =
-        noFail $ \wfs ->
-          size $ hylo workflowInterval (wfs M.!) "in"
+        \wfs -> size $ hylo workflowInterval (wfs M.!) "in"
     }

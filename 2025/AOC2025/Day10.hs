@@ -16,6 +16,7 @@ module AOC2025.Day10 (
 where
 
 import AOC.Common (readAll)
+import AOC.Common.Interval (halfOpen)
 import AOC.Solver ((:~>) (..))
 import Control.Monad (filterM, guard, unless, (<=<))
 import Control.Monad.ST (ST, runST)
@@ -25,12 +26,12 @@ import Data.Foldable (asum, for_, toList, traverse_)
 import Data.Functor ((<&>))
 import Data.IntSet (IntSet)
 import qualified Data.IntSet as IS
-import Data.Interval (Boundary (..), Extended (..), Interval, (<=..<), (<=..<=))
+import Data.Interval (Extended (..), Interval, (<=..<), (<=..<=))
 import qualified Data.Interval as IV
 import Data.List (tails)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.Split (splitOn)
-import Data.Maybe (fromMaybe, mapMaybe)
+import Data.Maybe (mapMaybe)
 import Data.Proxy (Proxy (..))
 import Data.Set (Set)
 import qualified Data.Set as S
@@ -309,15 +310,8 @@ enumFeasible maxSearch constraints = case cmpNat (Proxy @q) (Proxy @0) of
         firstBound = SV.head @u bounds
 
 enumIntervalClamped :: Integral a => a -> Interval a -> [a]
-enumIntervalClamped maxSearch iv = fromMaybe [] do
-  lo <- case IV.lowerBound' iv of
-    (NegInf, _) -> Just 0
-    (Finite a, Closed) -> Just (max 0 a)
-    (Finite a, Open) -> Just (max 0 (a + 1))
-    (PosInf, _) -> Nothing
-  hi <- case IV.upperBound' iv of
-    (PosInf, _) -> Just maxSearch
-    (Finite b, Closed) -> Just (min maxSearch b)
-    (Finite b, Open) -> Just (min maxSearch (b - 1))
-    (NegInf, _) -> Nothing
-  pure [lo .. hi]
+enumIntervalClamped maxSearch iv = case (IV.lowerBound iv', IV.upperBound iv') of
+  (Finite lo, Finite hi) -> [lo .. hi - 1]
+  _ -> []
+  where
+    iv' = halfOpen $ IV.intersection iv (Finite 0 <=..<= Finite maxSearch)
