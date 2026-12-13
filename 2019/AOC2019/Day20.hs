@@ -21,7 +21,7 @@ import AOC.Common.Point (
   dirPoint,
   parseAsciiMap,
  )
-import AOC.Common.Search (aStar)
+import AOC.Common.Search (aStar, dijkstra)
 import AOC.Solver ((:~>) (..))
 import Control.DeepSeq (NFData)
 import Control.Lens (preview)
@@ -118,8 +118,7 @@ day20a =
     , sShow = show
     , sSolve = \mz ->
         subtract 1 . fst
-          <$> aStar
-            (const 0)
+          <$> dijkstra
             (pNeighbs1 (portalToPortal mz))
             "AA"
             (== "ZZ")

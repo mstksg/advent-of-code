@@ -1,5 +1,7 @@
 module AOC.Common.Search (
   aStar,
+  dijkstra,
+  dijkstraDistances,
   bfs,
   bfsActions,
   bfsDistances,
@@ -66,6 +68,22 @@ aStar h ex x0 dest = second reconstruct <$> go (addBack x0 0 Nothing (AS M.empty
       --     | neighb `Q.member` _asOpen || neighb `M.member` _asClosed = as0
       | neighb `M.member` _asClosed = as0
       | otherwise = addBack neighb (currCost + moveCost) (Just curr) as0
+
+dijkstra :: (Ord n, Ord p, Num p) => (n -> Map n p) -> n -> (n -> Bool) -> Maybe (p, [n])
+dijkstra = aStar (const 0)
+
+dijkstraDistances :: forall n p. (Ord n, Ord p, Num p) => (n -> Map n p) -> n -> Map n p
+dijkstraDistances ex x0 = go M.empty (Q.singleton x0 0 ())
+  where
+    go :: Map n p -> OrdPSQ n p () -> Map n p
+    go closed q = case Q.minView q of
+      Nothing -> closed
+      Just (x, p, _, q') ->
+        let closed' = M.insert x p closed
+            addNeighb acc y c
+              | y `M.member` closed' = acc
+              | otherwise = insertIfBetter y (p + c) () acc
+         in go closed' $ M.foldlWithKey' addNeighb q' (ex x)
 
 insertIfBetter :: (Ord k, Ord p) => k -> p -> v -> OrdPSQ k p v -> OrdPSQ k p v
 insertIfBetter k p x q = case Q.lookup k q of

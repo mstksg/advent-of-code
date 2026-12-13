@@ -38,7 +38,7 @@ Read the whole file. List every place that can crash:
   value (`_ -> S.empty`, `_ -> 0`) to avoid the `Maybe`.
 - Propagate with the monad the code *already uses*:
   - in `Maybe`: `=<<`, `<$>`, `traverse`/`for`, `sequence`, do-notation
-  - in the list monad: turn a `Maybe` into branches with `toList` /
+  - in the list monad: turn a `Maybe` into branches with `maybeToList` /
     `foldMap S.toList` (a `Nothing` just becomes no branches — that is total)
   - make `sSolve` return `Maybe` at the top (`noFail` dropped if needed)
 - **Do not change the monad stack.** No `LogicT`, `MaybeT`, `ExceptT` or other
