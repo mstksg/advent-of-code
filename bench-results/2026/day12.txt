@@ -1,0 +1,10 @@
+>> Day 12a
+benchmarking...
+time                 726.0 ms   (647.9 ms .. 770.9 ms)
+                     0.999 R²   (0.996 R² .. 1.000 R²)
+mean                 718.7 ms   (699.4 ms .. 729.9 ms)
+std dev              18.92 ms   (7.262 ms .. 25.94 ms)
+variance introduced by outliers: 19% (moderately inflated)
+
+* parsing and formatting times excluded
+
