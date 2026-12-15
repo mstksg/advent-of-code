@@ -23,8 +23,9 @@ Only touch a day the user names, and only after they've solved it.
 Read the whole file. List every place that can crash:
 
 - partial functions: `head`, `tail`, `last`, `init`, `!!`, `V.!`, `M.!`,
-  `fromJust`, `S.findMin`/`findMax`, `M.findMin`, `maximum`/`minimum` on a
-  possibly empty container, `read`, `error`, `undefined`, `div`/`mod` by a
+  `fromJust`, `S.findMin`/`findMax`, `M.findMin`, `maximum`/`minimum` on any
+  non-`NonEmpty` type (even `maximum (0 : xs)` — write
+  `F1.maximum (0 :| xs)`), `read`, `error`, `undefined`, `div`/`mod` by a
   possibly-zero value
 - incomplete pattern matches (`case`, `\case`, lambdas, let-patterns) — a
   `_` case that is already there and returns something sensible is fine

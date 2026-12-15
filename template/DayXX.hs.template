@@ -27,11 +27,15 @@ module AOC${year}.Day${day} (
 where
 
 import AOC.Prelude
+import qualified Control.Foldl as F
+import qualified Data.Foldable1 as F1
 import qualified Data.Graph.Inductive as G
 import qualified Data.IntMap as IM
 import qualified Data.IntMap.NonEmpty as NEIM
 import qualified Data.IntSet as IS
 import qualified Data.IntSet.NonEmpty as NEIS
+import qualified Data.Interval as IV
+import qualified Data.IntervalSet as IVS
 import qualified Data.List.NonEmpty as NE
 import qualified Data.List.PointedList as PL
 import qualified Data.List.PointedList.Circular as PLC
