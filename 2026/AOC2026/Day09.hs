@@ -51,84 +51,108 @@ import qualified Text.Megaparsec as P
 import qualified Text.Megaparsec.Char as P
 import qualified Text.Megaparsec.Char.Lexer as PP
 
+data Pipe = NE | NS | ES | EW | SW | NW
+  deriving stock (Eq, Ord, Show, Enum, Bounded, Generic)
+  deriving anyclass (NFData)
+
+data Tile = Rock | Pipe Pipe
+  deriving stock (Eq, Ord, Show, Generic)
+  deriving anyclass (NFData)
+
+makePrisms ''Tile
+
+data Cell = Unknown | Known Tile
+  deriving stock (Eq, Ord, Show, Generic)
+  deriving anyclass (NFData)
+
+cellTile :: Cell -> Maybe Tile
+cellTile = \case
+  Unknown -> Nothing
+  Known t -> Just t
+
+pipeChar :: Map Char Pipe
+pipeChar = M.fromList [('|', NS), ('-', EW), ('F', ES), ('7', SW), ('L', NE), ('J', NW)]
+
+tileChar :: Map Char Tile
+tileChar = M.insert '#' Rock $ Pipe <$> pipeChar
+
+cellChar :: Map Char Cell
+cellChar = M.insert '.' Unknown $ Known <$> tileChar
+
 day09a :: _ :~> _
 day09a =
   MkSol
     { sParse =
         noFail $
-          parseAsciiMap \case
-            '.' -> Just Nothing
-            c -> Just $ Just c
+          parseAsciiMap (`M.lookup` cellChar)
     , sShow = show
     , sSolve =
-        fmap sum . traverse score . M.toList . M.mapMaybe id <=< fixedPointM propagate . fillBorder
+        noFail \mp ->
+          sum . M.mapWithKey score . M.mapMaybe (preview _Pipe) $
+            deduce (M.keysSet mp) (M.mapMaybe cellTile mp)
     }
 
-propagate :: Map Point (Maybe Char) -> Maybe (Map Point (Maybe Char))
-propagate mp = M.unionWith (<|>) mp <$> newPoints
+-- | Propagates out unambiguous deductions from all currently deduced points
+deduce :: Set Point -> Map Point Tile -> Map Point Tile
+deduce grid mp0 = go mp0 (grid `S.difference` M.keysSet mp0)
   where
-    newPoints =
-      M.fromListWith (<|>) <$> sequence do
-        (p, Just _) <- M.toList mp
-        d <- toList allDir
-        let p' = dirPoint' d + p
-            sures =
-              sequence $
-                M.fromList
-                  [ (e, res)
-                  | e <- toList allDir
-                  , res <- case M.lookup (p' + dirPoint' e) mp of
-                      Nothing -> [Just True]
-                      Just Nothing -> []
-                      Just (Just c') -> [((e <> South) `S.member`) <$> spread c']
-                  ]
-            newChosen = possibleSpreads =<< sures
-        guard $ case M.lookup p' mp of
-          Nothing -> False
-          Just (Just _) -> False
-          Just Nothing -> True
-        picked <- for newChosen \nc -> S.lookupMin nc <$ guard (S.size nc == 1)
-        pure ((p',) <$> picked)
+    go mp frontier
+      | M.null new = mp
+      | otherwise = go mp' frontier'
+      where
+        new =
+          M.mapMaybe (fmap Pipe . exactlyOne . possibleSpreads)
+            . M.fromSet (sures grid mp)
+            $ frontier
+        mp' = new <> mp
+        frontier' =
+          (grid `S.intersection` foldMap cardinalNeighbsSet (M.keysSet new))
+            `S.difference` M.keysSet mp'
 
-fixedPointM :: (Monad m, Eq a) => (a -> m a) -> a -> m a
-fixedPointM f = go
-  where
-    go x = do
-      y <- f x
-      if x == y then pure x else go y
+sures :: Set Point -> Map Point Tile -> Point -> Map Dir Bool
+sures grid mp p =
+  M.fromList
+    [ (e, res)
+    | e <- toList allDir
+    , let p' = p + dirPoint' e
+    , res <- case M.lookup p' mp of
+        Nothing
+          | p' `S.member` grid -> []
+          | otherwise -> [False]
+        Just c' -> [reverseDir e `S.member` spread' c']
+    ]
 
-fillBorder :: Map Point (Maybe Char) -> Map Point (Maybe Char)
-fillBorder mp = M.unionWith (<|>) mp $ M.fromSet (const (Just '#')) exploded
-  where
-    exploded = (`S.difference` M.keysSet mp) . foldMap cardinalNeighbsSet $ M.keys mp
+spread :: Pipe -> Set Dir
+spread =
+  S.fromList . \case
+    NS -> [North, South]
+    EW -> [East, West]
+    ES -> [South, East]
+    SW -> [South, West]
+    NE -> [North, East]
+    NW -> [North, West]
 
-spread :: Char -> Maybe (Set Dir)
-spread c = M.lookup c spreads
-  where
-    spreads =
-      M.fromList . zip "|-F7LJ#" $
-        S.fromList
-          <$> [ [North, South]
-              , [East, West]
-              , [South, East]
-              , [South, West]
-              , [North, East]
-              , [North, West]
-              , []
-              ]
+spread' :: Tile -> Set Dir
+spread' = foldMapOf _Pipe spread
 
-possibleSpreads :: Map Dir Bool -> Maybe (Set Char)
+possibleSpreads :: Map Dir Bool -> Set Pipe
 possibleSpreads mp =
-  S.fromList <$> flip filterM "|-F7LJ" \c ->
-    spread c <&> \s ->
-      all
-        (\(d, x) -> S.member d s == x)
-        $ M.toList mp
+  S.fromList
+    [ c
+    | c <- [minBound .. maxBound]
+    , and [S.member d (spread c) == x | (d, x) <- M.toList mp]
+    ]
 
-score :: (Point, Char) -> Maybe Int
-score (V2 x y, c) = (* (1 + 1000 * x + y)) <$> M.lookup c base
+score :: Point -> Pipe -> Int
+score (V2 x y) c = base c * (1 + 1000 * x + y)
   where
-    base = M.fromList $ zip "|-F7LJ#" [2, 3, 5, 7, 11, 13, 0]
+    base = \case
+      NS -> 2
+      EW -> 3
+      ES -> 5
+      SW -> 7
+      NE -> 11
+      NW -> 13
 
 day09b :: _ :~> _
 day09b =
@@ -137,48 +161,33 @@ day09b =
     , sShow = show
     , sSolve =
         \mp -> do
-          deduced <- (`M.restrictKeys` M.keysSet mp) <$> fixedPointM propagate (fillBorder mp)
-          let missing = M.keysSet $ M.filter isNothing deduced
-              rocks = M.filter (== Just '#') mp
-              expectedSize = M.size deduced - M.size rocks
+          let grid = M.keysSet mp
+              deduced = deduce grid (M.mapMaybe cellTile mp)
+              missing = grid `S.difference` M.keysSet deduced
+              rocks = M.filter (== Known Rock) mp
+              expectedSize = S.size grid - M.size rocks
               solved =
-                execStateT
-                  (traverse (fillIn expectedSize (M.keysSet deduced)) (toList missing))
-                  (M.mapMaybe id deduced)
-          fmap sum . traverse score . M.toList =<< listToMaybe solved
+                foldr ((>=>) . fillIn grid expectedSize) pure missing deduced
+          sum . M.mapWithKey score . M.mapMaybe (preview _Pipe) <$> listToMaybe solved
     }
 
-fillIn :: Int -> Set Point -> Point -> StateT (Map Point Char) [] ()
-fillIn expectedSize boundary p = StateT \mp -> do
-  let sures =
-        sequence $
-          M.fromList
-            [ (e, res)
-            | e <- toList allDir
-            , let p' = p + dirPoint' e
-            , res <- case M.lookup p' mp of
-                Nothing
-                  | p' `S.member` boundary -> []
-                  | otherwise -> [Just False]
-                Just c' -> [((e <> South) `S.member`) <$> spread c']
-            ]
-  newChosen <- foldMap S.toList $ possibleSpreads =<< sures
-  let mp' = M.insert p newChosen mp
-  d0 <- toList $ S.lookupMin =<< spread newChosen
-  let isALoop = followLoop mp' p d0
-  guard case isALoop of
-    Nothing -> True
-    Just lp -> S.size lp == expectedSize
-  pure ((), M.insert p newChosen mp)
+fillIn :: Set Point -> Int -> Point -> Map Point Tile -> [Map Point Tile]
+fillIn grid expectedSize p mp =
+  [ mp'
+  | newChosen <- S.toList . possibleSpreads $ sures grid mp p
+  , let mp' = M.insert p (Pipe newChosen) mp
+  , d0 <- maybeToList . S.lookupMin $ spread newChosen
+  , all (== expectedSize) (S.size <$> followLoop mp' p d0)
+  ]
 
-followLoop :: Map Point Char -> Point -> Dir -> Maybe (Set Point)
+followLoop :: Map Point Tile -> Point -> Dir -> Maybe (Set Point)
 followLoop mp p0 = go p0
   where
     go p d
       | p' == p0 = Just $ S.singleton p
       | otherwise = do
           c <- M.lookup p' mp
-          d' <- S.lookupMin . S.delete (d <> South) =<< spread c
+          d' <- S.lookupMin . S.delete (reverseDir d) $ spread' c
           S.insert p <$> go p' d'
       where
         p' = dirPoint' d + p

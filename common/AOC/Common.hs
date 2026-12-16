@@ -45,6 +45,8 @@ module AOC.Common (
   skipConsecutive,
   skipConsecutiveBy,
   fixedPoint,
+  fixedPointM,
+  exactlyOne,
   floodFill,
   floodFillCount,
   floodFillSteps,
@@ -411,6 +413,18 @@ fixedPoint f = go
       | otherwise = go y
       where
         y = f x
+
+fixedPointM :: (Monad m, Eq a) => (a -> m a) -> a -> m a
+fixedPointM f = go
+  where
+    go x = do
+      y <- f x
+      if x == y then pure x else go y
+
+exactlyOne :: (Foldable f, Alternative m) => f a -> m a
+exactlyOne xs = case toList xs of
+  [x] -> pure x
+  _ -> empty
 
 -- | Count the number of items in a container where the predicate is true.
 countTrue :: Foldable f => (a -> Bool) -> f a -> Int

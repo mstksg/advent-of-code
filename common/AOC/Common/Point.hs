@@ -28,6 +28,7 @@ module AOC.Common.Point (
   rotPoint,
   rotFin,
   mulDir,
+  reverseDir,
   allDir,
   allDirSet,
 
@@ -379,6 +380,9 @@ mulDir West = \case
   East -> North
   South -> East
   West -> South
+
+reverseDir :: Dir -> Dir
+reverseDir = (<> South)
 
 allDir :: NonEmpty Dir
 allDir = North :| [East ..]

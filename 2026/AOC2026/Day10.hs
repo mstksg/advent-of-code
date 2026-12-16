@@ -12,7 +12,7 @@ module AOC2026.Day10 (
 )
 where
 
-import AOC.Common (floodFill)
+import AOC.Common (exactlyOne, floodFill)
 import AOC.Common.Point (Point, allDir, cardinalNeighbsSet, dirPoint, parseAsciiMap)
 import AOC.Common.Search (aStar, bfs, bfsDistances)
 import AOC.Solver (noFail, type (:~>) (..))
@@ -24,7 +24,6 @@ import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.Split (splitOn)
 import Data.Map (Map)
 import qualified Data.Map as M
-import Data.Maybe (maybeToList)
 import Data.Set (Set)
 import qualified Data.Set as S
 import qualified Data.Vector as V
@@ -55,8 +54,7 @@ partition :: Map Point Tile -> [Region]
 partition mp = do
   (rStart, Start) <- M.toList mp
   let rRegion = floodFill (S.intersection (M.keysSet mp) . cardinalNeighbsSet) (S.singleton rStart)
-  (rFinish, rest) <- maybeToList . S.minView $ S.intersection finishes rRegion
-  guard $ S.null rest
+  rFinish <- exactlyOne $ S.intersection finishes rRegion
   pure Region{..}
   where
     finishes = M.keysSet $ M.filter (== Finish) mp

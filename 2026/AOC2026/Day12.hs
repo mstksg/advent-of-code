@@ -20,6 +20,7 @@ import AOC.Common.Point (
   dirPoint',
   parseAsciiMap,
   parseAsciiSet,
+  reverseDir,
  )
 import AOC.Common.Search (dijkstraDistances)
 import AOC.Solver (type (:~>) (..))
@@ -75,7 +76,7 @@ recursiveTileCost width mp =
     , (((js, dEnter), pOut), dist) <-
         M.toList $ dijkstraDistances (uncurry expand) ((is, dIn), pointAt dIn i)
     , any (\c -> c < 0 || c >= width) pOut
-    , let dOut = dEnter <> South
+    , let dOut = reverseDir dEnter
           j = coordOn dOut pOut
     , (dIn, i : is) /= (dOut, j : js)
     ]
@@ -99,7 +100,7 @@ recursiveTileCost width mp =
     expand :: (CoordChain, Dir) -> V2 Int -> Map ((CoordChain, Dir), V2 Int) Int
     expand (cs, d) p =
       M.fromList
-        [ (((cc', d' <> South), p + dirPoint' d'), cost + 1)
+        [ (((cc', reverseDir d'), p + dirPoint' d'), cost + 1)
         | tr <- maybeToList $ M.lookup p mp
         , ccs <- maybeToList $ NEM.lookup d tr
         , k <- maybeToList $ NEM.lookup cs ccs -- at coordinate
