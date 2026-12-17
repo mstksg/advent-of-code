@@ -53,6 +53,7 @@ module AOC.Common (
   countTrue,
   pickUnique,
   maybeAlt,
+  foldAlt,
 
   -- * Lists
   freqs,
@@ -1259,6 +1260,9 @@ instance (Functor v, Foldable v, KnownNat n, forall a. VG.Vector v a) => Metric 
 -- | Generalize a 'Maybe' to any 'Alternative'
 maybeAlt :: Alternative m => Maybe a -> m a
 maybeAlt = maybe empty pure
+
+foldAlt :: (Foldable t, Alternative m) => t a -> m a
+foldAlt = asum . map pure . toList
 
 splitHalf :: [a] -> ([a], [a])
 splitHalf xs = go xs xs
