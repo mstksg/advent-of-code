@@ -11,7 +11,7 @@ module AOC2016.Day01 (
   day01b,
 ) where
 
-import AOC.Common (firstRepeated)
+import AOC.Common (firstRepeated, maybeAlt)
 import AOC.Common.Point (Dir (..), Point, dirPoint, mannDist, parseDir)
 import AOC.Solver ((:~>) (..))
 import Text.Read (readMaybe)
@@ -61,6 +61,6 @@ day01b =
 parseCmd :: String -> Maybe [Command]
 parseCmd str = Just $ do
   x : xs <- words . filter (/= ',') $ str
-  Just h <- pure $ parseDir x
-  Just n <- pure $ readMaybe xs
+  h <- maybeAlt $ parseDir x
+  n <- maybeAlt $ readMaybe xs
   CTurn h : replicate (n - 1) CGo

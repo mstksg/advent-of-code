@@ -12,6 +12,7 @@ module AOC2017.Day19 (
 )
 where
 
+import AOC.Common (maybeAlt)
 import AOC.Common.Point (Point, V2 (..), cardinalNeighbs)
 import AOC.Solver (noFail, type (:~>) (..))
 import Control.Applicative (many)
@@ -30,11 +31,11 @@ follow :: Grid -> StateT (Point, Point) [] Char
 follow g =
   get >>= \(p0, p1) -> do
     -- last position, current position
-    Just currChar <- return $ gridAt p1
+    currChar <- maybeAlt $ gridAt p1
     p2 <- case currChar of
       '+' -> lift $ cardinalNeighbs p1
       _ -> return $ p1 + (p1 - p0)
-    Just nextChar <- return $ gridAt p2
+    nextChar <- maybeAlt $ gridAt p2
     guard $ p2 /= p0
     guard $ nextChar /= ' '
     put (p1, p2)

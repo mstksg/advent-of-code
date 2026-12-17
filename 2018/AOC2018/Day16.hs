@@ -14,6 +14,7 @@ module AOC2018.Day16 (
   trialParser,
 ) where
 
+import AOC.Common (maybeAlt)
 import AOC.Solver ((:~>) (..))
 import AOC.Util (eitherToMaybe)
 import Control.Lens (enum, (.~), (^.))
@@ -109,7 +110,7 @@ day16a =
 -- | Our search for a unique configuration of op codes.
 fromClues :: Map (Finite 16) (Set OpCode) -> Maybe (Vector 16 OpCode)
 fromClues m = listToMaybe . flip evalStateT S.empty . V.generateM $ \i -> do
-  Just poss <- pure $ M.lookup i m
+  poss <- maybeAlt $ M.lookup i m
   unseen <- gets (poss `S.difference`)
   pick <- lift $ toList unseen
   modify $ S.insert pick
